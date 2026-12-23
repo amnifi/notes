@@ -91,11 +91,19 @@ access to the database, so don't expose it to the internet.
 
 ## Releases
 
-Every pull request and push to `main` runs [CI](.github/workflows/ci.yml). To
-release, run the [Release](.github/workflows/release.yml) workflow on `main`
-and choose patch, minor or major. It runs the checks, pushes
-`ghcr.io/<owner>/notes-site`, tags the commit and, when deploying is on, calls
-the host's deploy webhook.
+Every pull request, and every push to `main` or `development`, runs
+[CI](.github/workflows/ci.yml). To release, run the
+[Release](.github/workflows/release.yml) workflow on one of those branches and
+choose patch, minor or major:
+
+| Branch | Release | Image tags |
+| --- | --- | --- |
+| `main` | `vX.Y.Z`, production | `X.Y.Z`, `latest` |
+| `development` | `vX.Y.Z-beta.N`, a pre-release | `X.Y.Z-beta.N`, `beta` |
+
+It runs the checks, pushes `ghcr.io/<owner>/notes-site`, tags the commit and,
+when deploying is on, calls the host's deploy webhook. Once a version has
+betas, the next release from `main` finishes that version.
 
 That image has one site's addresses compiled in, so build your own as shown
 above. To release from a fork, set these in the repository settings:
@@ -104,8 +112,8 @@ above. To release from a fork, set these in the repository settings:
 | --- | --- | --- |
 | `NEXT_PUBLIC_TERMS_URL`, `NEXT_PUBLIC_PRIVACY_URL` | variables | optional policy pages |
 | `NEXT_PUBLIC_ANALYTICS_SRC`, `NEXT_PUBLIC_ANALYTICS_SITE` | variables | optional analytics script |
-| `DEPLOY` | variable | `true` to deploy after a release |
-| `DEPLOY_WEBHOOK_URL` | secret of the `production` environment | the webhook to call |
+| `DEPLOY`, `DEPLOY_BETA` | variables | `true` to deploy after a release, or after a beta |
+| `DEPLOY_WEBHOOK_URL` | secret of the `production` and `beta` environments | the webhook to call |
 
 ## Security
 
