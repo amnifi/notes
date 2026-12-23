@@ -111,6 +111,14 @@ minor version, anything else the patch. Once a version has betas, the next
 release from `main` finishes that version. For a major version, run the
 workflow by hand and choose it.
 
+Images are signed with the workflow and branch that built them. To check that
+one is a production release before running it:
+
+```sh
+gh attestation verify oci://ghcr.io/amnifi/notes:latest --repo amnifi/notes \
+  --signer-workflow amnifi/notes/.github/workflows/release.yml --source-ref refs/heads/main
+```
+
 The image is for linux/amd64 and holds no settings. Deploying is off unless you
 set these in the repository settings:
 
