@@ -1,0 +1,2 @@
+ALTER TABLE "reminder" ADD COLUMN "doc_id" text;--> statement-breakpoint
+ALTER TABLE "reminder" ADD CONSTRAINT "reminder_doc_id_doc_id_fk" FOREIGN KEY ("doc_id") REFERENCES "public"."doc"("id") ON DELETE set null ON UPDATE no action;
