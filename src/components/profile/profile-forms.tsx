@@ -28,6 +28,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { identifyForAnalytics } from "@/lib/analytics-identify";
 import { authClient } from "@/lib/auth-client";
 import { AVATAR_MAX_BYTES } from "@/lib/avatars";
 import { cn } from "@/lib/utils";
@@ -754,6 +755,7 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
             hasPassword ? { password } : {},
           );
           if (error) return error.message ?? "Could not delete your account";
+          identifyForAnalytics(null);
           toast.success("Account deleted");
           router.replace("/login");
           router.refresh();
