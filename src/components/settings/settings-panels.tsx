@@ -275,7 +275,7 @@ export function AppearanceSettings() {
         icon={ClockIcon}
         tone="info"
         title="Time format"
-        description="5:30 pm or 17:30, for revisions and every time shown."
+        description="5:30 pm or 17:30, for every time shown."
         below={
           <OptionGroup
             legend="Time format"

@@ -6,8 +6,7 @@ import { queueCapture } from "@/lib/capture-queue";
  * model and inspector width, `inspector_width`) are not personal and stay.
  */
 export const DEVICE_KEYS = {
-  /** Unsent Quick note text (Markdown) left from before the Create sheet
-   * added reminders instead. `queueCaptureDraft` sends it on as a note. */
+  /** Unsent Quick note text recovered by queueCaptureDraft. */
   captureDraft: "capture-draft",
   /** The note or doc open last, reopened on the next desktop launch. */
   lastPage: "last-page",

@@ -66,7 +66,7 @@ export function backupTools(userId: string, openId: string | null = null) {
 
     backup_now: tool({
       description:
-        "Start a backup of all the user's notes, docs, reminders and categories to their Google Drive. It runs in the background and takes a moment; one already waiting or running is reused.",
+        "Start a backup of all the user's notes, docs and categories to their Google Drive. It runs in the background and takes a moment; one already waiting or running is reused.",
       inputSchema: z.object({}),
       execute: async () => {
         const result = await requestBackup(userId);
@@ -83,7 +83,7 @@ export function backupTools(userId: string, openId: string | null = null) {
 
     restore_backup: tool({
       description:
-        "Restore one of the user's Google Drive backups (an id from backup_status). Every note, doc, reminder, category and pin in it goes back to how it was then, in or out of Trash as it was; anything made since stays and nothing is deleted. Their notes are backed up first, so it can be undone by restoring that backup. Runs in the background; asks the user to confirm first.",
+        "Restore one of the user's Google Drive backups (an id from backup_status). Every note, doc, category and pin in it goes back to how it was then, in or out of Trash as it was; anything made since stays and nothing is deleted. Their notes are backed up first, so it can be undone by restoring that backup. Runs in the background; asks the user to confirm first.",
       inputSchema: z.object({
         fileId: z.string().min(1).max(200),
         title: z

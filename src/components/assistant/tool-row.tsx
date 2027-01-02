@@ -4,7 +4,6 @@ import { getToolName, type UIMessage } from "ai";
 import {
   ArchiveRestoreIcon,
   ArrowUpRightIcon,
-  BellIcon,
   CheckIcon,
   ChevronRightIcon,
   CircleAlertIcon,
@@ -84,7 +83,7 @@ function titlesOf(input: unknown, output: unknown): string[] {
   if (Array.isArray(titles)) {
     return titles.filter((t): t is string => typeof t === "string");
   }
-  for (const list of ["notes", "docs", "reminders"]) {
+  for (const list of ["notes", "docs"]) {
     const asked = records(input, list).map((item) => field(item, "title"));
     if (asked.length) return asked.map((t) => t ?? "");
   }
@@ -189,38 +188,6 @@ function toolLabel(part: ToolPart, done: boolean): string {
       const what = them(titles, name === "trash_doc" ? "doc" : "note");
       return done ? `Moved ${what} to Trash` : `Moving ${what} to Trash`;
     }
-    case "create_reminder": {
-      const items = itemsOf(output);
-      const due = items.length === 1 ? field(items[0], "due") : null;
-      return done
-        ? `Added ${them(titles, "revision", true)}${due ? ` for ${due}` : ""}`
-        : "Adding revisions";
-    }
-    case "list_reminders":
-      return done ? "Checked your revisions" : "Checking your revisions";
-    case "reminder_schedule":
-      return done ? "Checked the schedule" : "Checking the schedule";
-    case "reminder_calendar":
-      return done ? "Checked the calendar" : "Checking the calendar";
-    case "update_reminder": {
-      const items = itemsOf(output);
-      const due = items.length ? field(items[0], "due") : null;
-      return done
-        ? `Updated ${them(titles, "revision", true)}${due ? ` to ${due}` : ""}`
-        : "Updating revisions";
-    }
-    case "complete_reminder": {
-      const reopened =
-        input && typeof input === "object" && "done" in input
-          ? input.done === false
-          : false;
-      if (!done) return "Checking off revisions";
-      return `${reopened ? "Reopened" : "Completed"} ${them(titles, "revision")}`;
-    }
-    case "delete_reminder":
-      return done
-        ? `Deleted ${them(titles, "revision", true)}`
-        : "Deleting revisions";
     case "list_categories":
       return done ? "Checked your categories" : "Checking your categories";
     case "list_category_items":
@@ -283,11 +250,7 @@ function toolLabel(part: ToolPart, done: boolean): string {
 }
 
 function toolIcon(name: string): LucideIcon {
-  if (
-    name === "delete_reminder" ||
-    name === "delete_categories" ||
-    name === "delete_backups"
-  ) {
+  if (name === "delete_categories" || name === "delete_backups") {
     return Trash2Icon;
   }
   if (name.includes("categor")) return TagIcon;
@@ -295,9 +258,6 @@ function toolIcon(name: string): LucideIcon {
   if (name === "copy_doc_to_team") return FolderInputIcon;
   if (name.startsWith("backup_")) return CloudUploadIcon;
   if (name === "restore_backup") return ArchiveRestoreIcon;
-  if (name.endsWith("_reminder") || name.endsWith("_reminders")) {
-    return BellIcon;
-  }
   if (name === "web_search" || name === "read_page") return GlobeIcon;
   if (name === "set_pinned" || name === "list_pinned") return PinIcon;
   if (name === "list_tags" || name === "list_tagged") return HashIcon;
@@ -333,9 +293,6 @@ const isBodyEdit = (name: string) =>
 
 /** What an approved call is doing while it runs. */
 function runningTitle(name: string, titles: string[]) {
-  if (name === "delete_reminder") {
-    return `Deleting ${them(titles, "revision", true)}`;
-  }
   if (name === "delete_categories") {
     return `Deleting ${them(titles, "category", true)}`;
   }
@@ -621,24 +578,6 @@ function confirmCopy(
       action: rewrite ? "Rewrite" : "Edit",
     };
   }
-  if (name === "delete_reminder") {
-    const scope = field(input, "scope");
-    const reach =
-      scope === "following"
-        ? " This time and every later one in the series go."
-        : scope === "all"
-          ? " The whole series goes."
-          : "";
-    return {
-      question: `Delete ${them(titles, "revision", true)}?`,
-      detail: `${
-        many
-          ? `${listed(titles)} leave Revise and won't notify you.`
-          : "It leaves Revise and won't notify you."
-      }${reach}`,
-      action: "Delete",
-    };
-  }
   if (name === "share_doc") {
     return {
       question: `Change who can open ${them(titles, "doc", true)}?`,
@@ -659,7 +598,7 @@ function confirmCopy(
     return {
       question: `Restore the backup from ${title ?? "Google Drive"}?`,
       detail:
-        "Notes, docs, revisions and categories in it go back to how they were then, in or out of Trash. Anything made since stays. Your notes are backed up first, so you can undo this by restoring that backup.",
+        "Notes, docs and categories in it go back to how they were then, in or out of Trash. Anything made since stays. Your notes are backed up first, so you can undo this by restoring that backup.",
       action: "Restore",
     };
   }
@@ -668,7 +607,7 @@ function confirmCopy(
       question: `Delete ${them(titles, "category", true)}?`,
       detail: `${
         many ? "Their" : "Its"
-      } notes, docs and revisions stay; they just leave ${many ? "these categories" : "the category"}. There's no undo.`,
+      } notes and docs stay; they just leave ${many ? "these categories" : "the category"}. There's no undo.`,
       action: "Delete",
     };
   }

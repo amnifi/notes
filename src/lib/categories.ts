@@ -1,6 +1,6 @@
 import { and, asc, count, eq, inArray, isNull, max, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { category, itemCategory, note, reminder } from "@/db/schema";
+import { category, itemCategory, note } from "@/db/schema";
 import {
   CATEGORIES_MAX,
   CATEGORY_NAME_MAX,
@@ -24,28 +24,20 @@ const columns = {
 const itemColumn = {
   note: itemCategory.noteId,
   doc: itemCategory.docId,
-  reminder: itemCategory.reminderId,
 } as const;
-
-/** A reminder row key (`<id>@<time>`) names its series; categories sit there. */
-function itemKey(kind: CategoryKind, itemId: string) {
-  return kind === "reminder" ? itemId.split("@")[0] : itemId;
-}
 
 function cleanName(name: string) {
   return name.replace(/\s+/g, " ").trim().slice(0, CATEGORY_NAME_MAX);
 }
 
 /**
- * The user's categories in their order, each with how many items it holds
- * and how many of those are reminders.
+ * The user's categories and item counts in display order.
  */
 export async function listCategories(userId: string) {
   return db
     .select({
       ...columns,
       count: count(itemCategory.id),
-      reminders: count(itemCategory.reminderId),
     })
     .from(category)
     .leftJoin(itemCategory, eq(itemCategory.categoryId, category.id))
@@ -167,25 +159,23 @@ export async function categoryIdsFor(userId: string, names: string[]) {
 
 /**
  * The item's title when the user may categorise it: their own live note or
- * reminder, or any doc they can open (categories are their own, so viewers
+ * any doc they can open (categories are their own, so viewers
  * may sort a shared doc too). null otherwise.
  */
 export async function categorisable(
   userId: string,
   kind: CategoryKind,
-  itemId: string,
+  id: string,
 ) {
-  const id = itemKey(kind, itemId);
   if (kind === "doc") {
     const found = await getDocAccess(id, userId);
     return found ? { id, title: found.doc.title } : null;
   }
-  const table = kind === "note" ? note : reminder;
   const [row] = await db
-    .select({ id: table.id, title: table.title })
-    .from(table)
+    .select({ id: note.id, title: note.title })
+    .from(note)
     .where(
-      and(eq(table.id, id), eq(table.userId, userId), isNull(table.deletedAt)),
+      and(eq(note.id, id), eq(note.userId, userId), isNull(note.deletedAt)),
     )
     .limit(1);
   return row ?? null;
@@ -231,7 +221,6 @@ export async function changeItemCategories(
           categoryId,
           noteId: kind === "note" ? item.id : null,
           docId: kind === "doc" ? item.id : null,
-          reminderId: kind === "reminder" ? item.id : null,
         })),
       )
       .onConflictDoNothing();
@@ -248,7 +237,7 @@ export async function categoriesOf(
   itemIds: string[],
 ) {
   const out = new Map<string, Category[]>();
-  const ids = [...new Set(itemIds.map((id) => itemKey(kind, id)))];
+  const ids = [...new Set(itemIds)];
   if (!ids.length) return out;
   const column = itemColumn[kind];
   const rows = await db
@@ -264,32 +253,6 @@ export async function categoriesOf(
   return out;
 }
 
-/** The categories of a reminder row key, through its series. */
-export function reminderSeriesId(ref: string) {
-  return itemKey("reminder", ref);
-}
-
-/** Copies one reminder's categories to another, for a series split in two. */
-export async function copyReminderCategories(
-  userId: string,
-  fromId: string,
-  toId: string,
-) {
-  const rows = await db
-    .select({ categoryId: itemCategory.categoryId })
-    .from(itemCategory)
-    .where(
-      and(eq(itemCategory.userId, userId), eq(itemCategory.reminderId, fromId)),
-    );
-  if (!rows.length) return;
-  await db
-    .insert(itemCategory)
-    .values(
-      rows.map(({ categoryId }) => ({ userId, categoryId, reminderId: toId })),
-    )
-    .onConflictDoNothing();
-}
-
 /** A note's categories go with it when it becomes a doc. */
 export async function moveNoteCategoriesToDoc(
   tx: Pick<typeof db, "update">,
@@ -302,7 +265,7 @@ export async function moveNoteCategoriesToDoc(
     .where(eq(itemCategory.noteId, noteId));
 }
 
-/** What sits in one category: live notes, docs the user can open, reminders. */
+/** Live notes and accessible docs in one category. */
 export async function listCategoryItems(userId: string, categoryId: string) {
   const [found] = await db
     .select(columns)
@@ -314,7 +277,6 @@ export async function listCategoryItems(userId: string, categoryId: string) {
     .select({
       noteId: itemCategory.noteId,
       docId: itemCategory.docId,
-      reminderId: itemCategory.reminderId,
     })
     .from(itemCategory)
     .where(
@@ -325,12 +287,8 @@ export async function listCategoryItems(userId: string, categoryId: string) {
     );
   const items: { kind: CategoryKind; id: string; title: string }[] = [];
   for (const row of rows) {
-    const kind: CategoryKind = row.noteId
-      ? "note"
-      : row.docId
-        ? "doc"
-        : "reminder";
-    const id = row.noteId ?? row.docId ?? row.reminderId;
+    const kind: CategoryKind = row.noteId ? "note" : "doc";
+    const id = row.noteId ?? row.docId;
     if (!id) continue;
     const item = await categorisable(userId, kind, id);
     if (item) items.push({ kind, ...item });

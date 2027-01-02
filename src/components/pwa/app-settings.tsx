@@ -24,7 +24,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
-import { REVISE_ENABLED } from "@/lib/features";
 import { useDevice, useInstallPrompt } from "./device";
 import { subscribeToPush } from "./push-subscribe";
 
@@ -198,9 +197,7 @@ function PushRow({
         ? "Add Notes to your Home Screen first, then turn them on from the app."
         : permission === "denied"
           ? "Notifications are blocked. Allow them in your browser's site settings."
-          : REVISE_ENABLED
-            ? "Revisions, docs shared with you and team invitations, on this device."
-            : "Docs shared with you and team invitations, on this device.";
+          : "Docs shared with you and team invitations, on this device.";
 
   return (
     <SettingsRow

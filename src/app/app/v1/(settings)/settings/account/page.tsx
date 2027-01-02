@@ -140,7 +140,7 @@ async function Profile() {
 
       <SettingsSection
         title="Apps and agents"
-        description="MCP clients and AI agents that work in your notes, docs and revisions for you."
+        description="MCP clients and AI agents that work in your notes and docs for you."
       >
         <Connections
           apps={connections.apps}

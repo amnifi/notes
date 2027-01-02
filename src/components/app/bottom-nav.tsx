@@ -20,18 +20,13 @@ const tabClass =
   "pressable group/tab relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[0.6875rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/40";
 
 /**
- * Phone tab bar: Home (and Revise while it's shown) and Notes, the Create button in the middle, then Docs
+ * Phone tab bar: Home and Notes, the Create button in the middle, then Docs
  * and the Assistant (opened as a drawer over the page). Bare icons: the
  * current tab's icon and label take its section colour. Spaces, Trash and
  * Settings live in the account menu at the top right. An open note or doc
  * fills the screen with its own bars, so the bar steps aside there.
  */
-export function BottomNav({
-  badges = {},
-}: {
-  /** Count badges streamed in by the layout, by tab href. */
-  badges?: Partial<Record<string, React.ReactNode>>;
-}) {
+export function BottomNav() {
   const pathname = usePathname();
   const [creating, setCreating] = useState(false);
   const inEditor = isEditorPath(pathname);
@@ -48,12 +43,7 @@ export function BottomNav({
       >
         <div className="mx-auto flex h-16 max-w-md items-center gap-1 px-2">
           {bottomNavItems.left.map((item) => (
-            <Tab
-              key={item.href}
-              item={item}
-              active={item.match(pathname)}
-              badge={badges[item.href]}
-            />
+            <Tab key={item.href} item={item} active={item.match(pathname)} />
           ))}
           <button
             type="button"
@@ -75,12 +65,7 @@ export function BottomNav({
             item.href === assistantItem.href ? (
               <AssistantTab key={item.href} item={item} />
             ) : (
-              <Tab
-                key={item.href}
-                item={item}
-                active={item.match(pathname)}
-                badge={badges[item.href]}
-              />
+              <Tab key={item.href} item={item} active={item.match(pathname)} />
             ),
           )}
         </div>
@@ -90,15 +75,7 @@ export function BottomNav({
   );
 }
 
-function Tab({
-  item,
-  active,
-  badge,
-}: {
-  item: NavItem;
-  active: boolean;
-  badge?: React.ReactNode;
-}) {
+function Tab({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       href={item.href}
@@ -109,7 +86,7 @@ function Tab({
         active ? "font-semibold text-hue" : "font-medium text-muted-foreground",
       )}
     >
-      <TabIcon icon={item.icon} active={active} badge={badge} />
+      <TabIcon icon={item.icon} active={active} />
       <span className="max-w-full truncate">
         {item.shortLabel ?? item.label}
       </span>
@@ -165,11 +142,9 @@ function AssistantTab({ item }: { item: NavItem }) {
 function TabIcon({
   icon: Icon,
   active,
-  badge,
 }: {
   icon: NavItem["icon"];
   active: boolean;
-  badge?: React.ReactNode;
 }) {
   return (
     <span
@@ -179,7 +154,6 @@ function TabIcon({
       )}
     >
       <Icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.8} />
-      {badge}
     </span>
   );
 }

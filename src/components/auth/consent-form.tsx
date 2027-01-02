@@ -30,11 +30,11 @@ const scopeLabels: Record<string, { icon: LucideIcon; label: string }> = {
   },
   "mcp:read": {
     icon: FileTextIcon,
-    label: "Read your notes, docs, revisions and teams",
+    label: "Read your notes, docs and teams",
   },
   "mcp:write": {
     icon: PencilIcon,
-    label: "Create, change and trash notes, docs and revisions",
+    label: "Create, change and trash notes and docs",
   },
 };
 

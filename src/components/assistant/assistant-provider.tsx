@@ -23,7 +23,6 @@ import {
 import { loadAssistantChat } from "@/app/app/v1/assistant-actions";
 import { refreshCategories } from "@/components/categories/category-store";
 import { forgetDocTabs, pruneDocTabs } from "@/components/docs/doc-tabs-store";
-import { offerPush } from "@/components/reminders/ensure-push";
 import { currentHour12 } from "@/components/use-date-format";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
 import { AI_PROVIDERS, type AiProvider } from "@/lib/ai-settings";
@@ -411,7 +410,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         if (!WORKSPACE_WRITE_TOOLS.includes(name)) continue;
         if (synced.current.has(part.toolCallId)) continue;
         synced.current.add(part.toolCallId);
-        type Touched = { id?: string; parentUrl?: string; notifies?: boolean };
+        type Touched = { id?: string; parentUrl?: string };
         const output = part.output as (Touched & { items?: Touched[] }) | null;
         // Bulk tools list what they touched; older chats saved one item.
         const touched = output?.items ?? (output?.id ? [output] : []);
@@ -419,9 +418,6 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         if (name === "trash_doc") {
           for (const item of touched) if (item.id) trashedDocs.push(item.id);
         }
-        // A reminder that will notify: offer push for this device, as the
-        // Reminders page does after saving one.
-        if (touched.some((item) => item.notifies)) void offerPush();
         changed = true;
         const open = registered.current?.meta.id;
         const left = touched.find((item) => item.id && item.id === open);

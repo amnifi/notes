@@ -14,7 +14,7 @@ import { createRootDoc } from "@/app/app/docs/actions";
 import { createNote } from "@/app/app/notes/actions";
 import { useCommandMenu, useShortcut } from "@/components/app/command-menu";
 import { useAssistant } from "@/components/assistant/assistant-provider";
-import { useNow } from "@/components/reminders/use-now";
+import { useNow } from "@/components/use-now";
 import { cn } from "@/lib/utils";
 
 function partOfDay(hour: number) {

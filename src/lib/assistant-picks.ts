@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { REVISE_ENABLED } from "@/lib/features";
 
 /**
  * What the user can add to a message from the composer: notes and docs with
@@ -76,25 +75,9 @@ export const TOOL_PICKS = [
     ],
   },
   {
-    id: "reminders",
-    label: "Revise",
-    description: "Add, change and check off revisions",
-    tools: [
-      "create_reminder",
-      "list_reminders",
-      "reminder_schedule",
-      "reminder_calendar",
-      "update_reminder",
-      "complete_reminder",
-      "delete_reminder",
-    ],
-  },
-  {
     id: "categories",
     label: "Categories",
-    description: REVISE_ENABLED
-      ? "Sort notes, docs and revisions into categories"
-      : "Sort notes and docs into categories",
+    description: "Sort notes and docs into categories",
     tools: [
       "list_categories",
       "list_category_items",
@@ -140,11 +123,6 @@ export const TOOL_PICKS = [
 
 export type ToolPick = (typeof TOOL_PICKS)[number];
 
-/** The picks the composer offers: none for Revise while it's hidden. */
-export const SHOWN_TOOL_PICKS: readonly ToolPick[] = TOOL_PICKS.filter(
-  (pick) => REVISE_ENABLED || pick.id !== "reminders",
-);
-
 /**
  * Agent mode for one message, as it is written in it: every tool is on and
  * the assistant gets more steps to see a task through on its own.
@@ -180,9 +158,39 @@ export type MessageMetadata = NonNullable<
   z.infer<typeof messageMetadataSchema>
 >;
 
+/** Keep attachments and active picks on messages saved before a tool retired. */
+function historicalMetadata(metadata: unknown) {
+  if (!metadata || typeof metadata !== "object" || !("tools" in metadata))
+    return metadata;
+  const { tools } = metadata;
+  if (!Array.isArray(tools) || !tools.includes("reminders")) return metadata;
+  return { ...metadata, tools: tools.filter((id) => id !== "reminders") };
+}
+
+function isUserMessage(
+  value: unknown,
+): value is { role: "user"; metadata?: unknown } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "role" in value &&
+    value.role === "user"
+  );
+}
+
+/** Leave the active turn strict, including when a tool call resumes it. */
+export function normalizeChatHistory(messages: unknown[]) {
+  const current = messages.findLastIndex(isUserMessage);
+  return messages.map((message, index) => {
+    if (index >= current || !isUserMessage(message)) return message;
+    const metadata = historicalMetadata(message.metadata);
+    return metadata === message.metadata ? message : { ...message, metadata };
+  });
+}
+
 /** A message's metadata, or nothing when it isn't ours. */
 export function readMetadata(metadata: unknown): MessageMetadata {
-  const parsed = messageMetadataSchema.safeParse(metadata);
+  const parsed = messageMetadataSchema.safeParse(historicalMetadata(metadata));
   return (parsed.success && parsed.data) || {};
 }
 

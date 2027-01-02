@@ -23,7 +23,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { REVISE_ENABLED } from "@/lib/features";
 import { cn } from "@/lib/utils";
 
 /** A 40px icon button on the rail: a bare glyph, never inside a tile. */
@@ -40,17 +39,14 @@ const railShortcuts: Partial<Record<string, string>> = {
  * The desktop icon rail, always on the far left. Top: the app logo (home),
  * the space switcher,
  * Search (⌘K) and New. Then the places you work in (Home, Notes, Docs, the
- * Assistant; Revise while it's shown): grey glyphs that take their section's
+ * Assistant): grey glyphs that take their section's
  * colour, with a thin bar on the left edge, on the current section. Foot:
  * Trash, Admin (admins only), Settings and the account. Every icon names
  * itself in a tooltip. Docs and Notes bring a second column beside it.
  */
 export function AppRail({
-  badges,
   userMenu,
 }: {
-  /** Little badges streamed in by the layout, by section href. */
-  badges: Partial<Record<string, React.ReactNode>>;
   /** The account menu, `UserMenu variant="rail"`. */
   userMenu: React.ReactNode;
 }) {
@@ -84,11 +80,7 @@ export function AppRail({
             <SearchIcon aria-hidden="true" />
           </button>
         </RailTip>
-        <RailTip
-          label={
-            REVISE_ENABLED ? "New note, doc or revision" : "New note or doc"
-          }
-        >
+        <RailTip label="New note or doc">
           <button
             type="button"
             onClick={() => setCreating(true)}
@@ -111,7 +103,6 @@ export function AppRail({
               key={item.href}
               item={item}
               active={item.match(pathname)}
-              badge={badges[item.href]}
             />
           ))}
         </div>
@@ -135,12 +126,10 @@ export function AppRail({
 function RailLink({
   item,
   active,
-  badge,
   small = false,
 }: {
   item: NavItem;
   active: boolean;
-  badge?: React.ReactNode;
   /** The foot's utilities: a smaller glyph, no colour. */
   small?: boolean;
 }) {
@@ -164,7 +153,6 @@ function RailLink({
         )}
       >
         <item.icon aria-hidden="true" strokeWidth={active ? 2.2 : 1.9} />
-        {badge}
       </Link>
     </RailTip>
   );

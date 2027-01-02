@@ -64,7 +64,6 @@ export type BackupRunStatus = (typeof backupRunStatuses)[number];
 export type BackupCounts = {
   notes: number;
   docs: number;
-  reminders: number;
   categories: number;
 };
 

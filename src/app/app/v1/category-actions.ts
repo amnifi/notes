@@ -18,7 +18,7 @@ import {
 import { getCurrentUser } from "@/lib/session";
 
 const idSchema = z.string().min(1).max(100);
-const kindSchema = z.enum(["note", "doc", "reminder"]);
+const kindSchema = z.enum(["note", "doc"]);
 const nameSchema = z.string().max(CATEGORY_NAME_MAX * 2);
 const colorSchema = z
   .string()
@@ -88,7 +88,7 @@ const changeSchema = z.object({
  * ones it ends up in, or null without access.
  */
 export async function changeCategoriesOf(
-  kind: "note" | "doc" | "reminder",
+  kind: "note" | "doc",
   itemId: string,
   change: z.input<typeof changeSchema>,
 ) {

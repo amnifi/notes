@@ -7,17 +7,12 @@ import {
   AppSettingsRowsSkeleton,
 } from "@/components/pwa/app-settings";
 import { ExportData } from "@/components/settings/export-data";
-import { RevisionSettings } from "@/components/settings/revision-settings";
 import {
   AppearanceSettings,
   SettingsCard,
   SettingsSection,
 } from "@/components/settings/settings-panels";
-import { Skeleton } from "@/components/ui/skeleton";
-import { REVISE_ENABLED } from "@/lib/features";
 import { vapidPublicKey } from "@/lib/push";
-import { getReminderSettings } from "@/lib/reminder-settings";
-import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -45,17 +40,6 @@ export default function SettingsPage() {
         </Suspense>
       </SettingsSection>
 
-      {REVISE_ENABLED ? (
-        <SettingsSection
-          title="Revision"
-          description="How spaced reviews are planned. Saved to your account."
-        >
-          <Suspense fallback={<RevisionSettingsSkeleton />}>
-            <RevisionSettingsData />
-          </Suspense>
-        </SettingsSection>
-      ) : null}
-
       <SettingsSection
         title="Your data"
         description="Your notes are yours, in plain Markdown."
@@ -76,43 +60,6 @@ function AppSettingsSkeleton() {
   return (
     <SettingsCard>
       <AppSettingsRowsSkeleton />
-    </SettingsCard>
-  );
-}
-
-async function RevisionSettingsData() {
-  const user = await getCurrentUser();
-  return <RevisionSettings initial={await getReminderSettings(user.id)} />;
-}
-
-function RevisionSettingsSkeleton() {
-  return (
-    <SettingsCard>
-      <div className="flex flex-col gap-4 p-4 sm:px-5">
-        <div className="flex gap-4">
-          <Skeleton className="size-9 shrink-0 rounded-xl" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-64" />
-          </div>
-        </div>
-        <div className="flex flex-col gap-4 sm:pl-13">
-          <Skeleton className="h-32 rounded-[9px]" />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Skeleton className="h-20 rounded-[9px]" />
-            <Skeleton className="h-20 rounded-[9px]" />
-            <Skeleton className="h-20 rounded-[9px]" />
-            <Skeleton className="h-20 rounded-[9px]" />
-          </div>
-        </div>
-      </div>
-      <div className="flex gap-4 p-4 sm:px-5">
-        <Skeleton className="size-9 shrink-0 rounded-xl" />
-        <div className="flex flex-1 flex-col gap-2">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-      </div>
     </SettingsCard>
   );
 }

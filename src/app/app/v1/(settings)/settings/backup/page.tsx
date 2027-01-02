@@ -23,7 +23,7 @@ export default function BackupPage() {
     <div className="flex w-full min-w-0 flex-col gap-6 sm:gap-8">
       <PageHeader
         title="Backup"
-        description="Copies of your notes, docs and revisions in your own Google Drive."
+        description="Copies of your notes and docs in your own Google Drive."
       />
       <Suspense fallback={<BackupSkeleton />}>
         <BackupContent />

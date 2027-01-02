@@ -3,7 +3,6 @@
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import {
-  BellPlusIcon,
   Building2Icon,
   CheckIcon,
   ChevronLeftIcon,
@@ -72,11 +71,6 @@ import { ItemCategories } from "@/components/categories/category-picker";
 import { trashWithTab } from "@/components/docs/doc-tabs-store";
 import { ShareDialog } from "@/components/docs/share-dialog";
 import { StarButton } from "@/components/docs/star-button";
-import { parseReminder } from "@/components/reminders/parse";
-import {
-  ReminderDialog,
-  type ReminderDraft,
-} from "@/components/reminders/reminder-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -92,7 +86,6 @@ import { toast } from "@/components/ui/toast";
 import { useDateFormat } from "@/components/use-date-format";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
 import type { Category } from "@/lib/category";
-import { REVISE_ENABLED } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { AiAutocomplete, useAutocompleteSetting } from "./ai-autocomplete";
 import { BacktickPair } from "./backtick-pair";
@@ -115,7 +108,7 @@ import { FindBar, FindReplace } from "./find-replace";
 import { FormatMenu } from "./format-menu";
 import { ImageUpload, uploadsInFlight } from "./image-upload";
 import { InsertMenu } from "./insert-menu";
-import { KeyboardToolbar, ToolButton } from "./keyboard-toolbar";
+import { KeyboardToolbar } from "./keyboard-toolbar";
 import { MarkdownClipboard } from "./markdown-clipboard";
 import { MathDialog, type MathEdit } from "./math";
 import { MentionCommand } from "./mention-command";
@@ -226,9 +219,6 @@ export function NoteEditor({
   /** null hides the find bar; true also shows the replace row. */
   const [find, setFind] = useState<boolean | null>(null);
   const [shortcuts, setShortcuts] = useState(false);
-  const [reminderDraft, setReminderDraft] = useState<ReminderDraft | null>(
-    null,
-  );
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [words, setWords] = useState(() =>
@@ -589,19 +579,6 @@ export function NoteEditor({
     setSource(null);
   }
 
-  /** A reminder from the line the cursor is on (a to-do, say), or the page. */
-  function remindMe() {
-    const line = editor?.state.selection.$from.parent.textContent.trim() ?? "";
-    const parsed = parseReminder(line || shownTitle);
-    setReminderDraft({
-      title: parsed.title || shownTitle,
-      dueAt: parsed.dueAt,
-      remind: true,
-      repeat: parsed.repeat,
-      ...(isDoc ? { docId: note.id } : { noteId: note.id }),
-    });
-  }
-
   async function turnIntoDoc() {
     await flush();
     // promoteNote redirects to the new doc; it only returns when it fails.
@@ -751,13 +728,6 @@ export function NoteEditor({
           Download .md
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* A reminder is the viewer's own, so view-only docs offer it too. */}
-        {REVISE_ENABLED ? (
-          <DropdownMenuItem className="min-h-10 md:min-h-8" onClick={remindMe}>
-            <BellPlusIcon />
-            Remind me…
-          </DropdownMenuItem>
-        ) : null}
         {readOnly ? null : isDoc ? (
           <DropdownMenuItem
             className="min-h-10 md:min-h-8"
@@ -1185,20 +1155,8 @@ export function NoteEditor({
       ) : null}
 
       {!isDoc && canType && isMobile && editor && source === null ? (
-        <KeyboardToolbar editor={editor} noteId={note.id}>
-          {REVISE_ENABLED ? (
-            <ToolButton label="Remind me" onClick={remindMe}>
-              <BellPlusIcon />
-            </ToolButton>
-          ) : null}
-        </KeyboardToolbar>
+        <KeyboardToolbar editor={editor} />
       ) : null}
-      <ReminderDialog
-        draft={reminderDraft}
-        onOpenChange={(open) => {
-          if (!open) setReminderDraft(null);
-        }}
-      />
 
       <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
 

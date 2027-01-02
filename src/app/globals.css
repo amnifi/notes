@@ -67,7 +67,6 @@
   --color-table-hairline: var(--table-hairline);
   --color-table-hover: var(--table-hover);
   --color-table-spark: var(--table-spark);
-  --color-reminders: var(--reminders);
   --color-assistant: var(--assistant);
   --color-tags: var(--tags);
   --color-paper: var(--paper);
@@ -244,7 +243,6 @@
   --table-hairline: #d7cdf9;
   --table-hover: #faf8ff;
   --table-spark: #a0c51c;
-  --reminders: #ef4b5c;
   --assistant: #a63ee8;
   --tags: #0d9e94;
   --border: #ebebeb;
@@ -330,7 +328,6 @@
   --table-hairline: #4a376d;
   --table-hover: #100b19;
   --table-spark: #c5ed58;
-  --reminders: #ff7a86;
   --assistant: #d07bff;
   --tags: #3fd6c8;
   /* Code blocks: VS Code Dark 2026 in both themes (the block carries `.dark`). */
@@ -559,9 +556,6 @@
 }
 @utility hue-docs {
   --hue: var(--docs);
-}
-@utility hue-reminders {
-  --hue: var(--reminders);
 }
 @utility hue-assistant {
   --hue: var(--assistant);

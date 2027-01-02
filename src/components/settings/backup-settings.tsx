@@ -494,7 +494,7 @@ export function DriveBackupList({ files }: { files: DriveBackupFile[] }) {
         title="Restore this backup?"
         description={
           confirm
-            ? `Notes, docs, revisions and categories in this backup go back to how they were ${ago(confirm.createdTime)}, in or out of Trash. Anything you made since stays. Your notes are backed up first, so you can undo this by restoring that backup.`
+            ? `Notes, docs and categories in this backup go back to how they were ${ago(confirm.createdTime)}, in or out of Trash. Anything you made since stays. Your notes are backed up first, so you can undo this by restoring that backup.`
             : ""
         }
         confirmLabel="Restore"

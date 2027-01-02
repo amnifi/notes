@@ -1,7 +1,6 @@
 import {
   ArchiveRestoreIcon,
   BotMessageSquareIcon,
-  CircleCheckIcon,
   CloudUploadIcon,
   FilesIcon,
   HashIcon,
@@ -19,18 +18,16 @@ import {
   UserRoundIcon,
   UsersRoundIcon,
 } from "lucide-react";
-import { REVISE_ENABLED } from "@/lib/features";
 
 /** Section colour: drives `hue-*` (icon, badge, empty-state tint). */
 export type NavHue =
-  "primary" | "notes" | "docs" | "reminders" | "assistant" | "tags" | "muted";
+  "primary" | "notes" | "docs" | "assistant" | "tags" | "muted";
 
 /** `hue-*` utility per section; spelled out so Tailwind sees them. */
 export const hueClass: Record<NavHue, string> = {
   primary: "hue-primary",
   notes: "hue-notes",
   docs: "hue-docs",
-  reminders: "hue-reminders",
   assistant: "hue-assistant",
   tags: "hue-tags",
   muted: "hue-muted",
@@ -49,10 +46,6 @@ export type NavItem = {
   adminOnly?: boolean;
 };
 
-/** A count on a rail icon, e.g. open reminders, in the section's colour. */
-export const railBadgeClass =
-  "absolute -top-1 -right-1 grid h-4.5 min-w-4.5 animate-pop place-items-center rounded-full bg-hue px-1 text-[0.625rem] font-extrabold text-background tabular-nums ring-2 ring-background";
-
 export type NavGroup = {
   label: string;
   items: NavItem[];
@@ -64,14 +57,6 @@ export const homeItem: NavItem = {
   hue: "primary",
   icon: HouseIcon,
   match: (pathname) => pathname === "/app",
-};
-
-export const remindersItem: NavItem = {
-  href: "/app/reminders",
-  label: "Revise",
-  hue: "reminders",
-  icon: CircleCheckIcon,
-  match: (pathname) => pathname.startsWith("/app/reminders"),
 };
 
 export const notesItem: NavItem = {
@@ -157,7 +142,6 @@ export const trashItem: NavItem = {
 /** The rail's sections, top to bottom: the places you work in. */
 export const railItems: NavItem[] = [
   homeItem,
-  ...(REVISE_ENABLED ? [remindersItem] : []),
   notesItem,
   docsItem,
   assistantItem,
@@ -255,11 +239,9 @@ export const navItems = [
   ...adminItems,
 ];
 
-/** Phone tab bar, split around the Create button: Home (and Revise while
- * it's shown) and Notes, then Docs and the Assistant (the same places as
- * the desktop rail). Spaces, Trash and Settings live in the account menu. */
+/** Phone tabs split around the Create button. */
 export const bottomNavItems = {
-  left: [homeItem, ...(REVISE_ENABLED ? [remindersItem] : []), notesItem],
+  left: [homeItem, notesItem],
   right: [docsItem, assistantItem],
 };
 

@@ -47,31 +47,16 @@ export default function config(phase: string): NextConfig {
       },
     },
     async redirects() {
-      // Reminders used to be "Today"; keep old bookmarks and installed
-      // app shortcuts working.
       return [
         // The app moved under /app/v1; keep old bookmarks, sent links and
         // installed app shortcuts working. Temporary, since /app/* is where
         // the new interface will live.
         {
-          source:
-            "/app/:first((?!(?:v1|reminders|notes|docs)(?:/|$))[^/]+)/:rest*",
+          source: "/app/:first((?!(?:v1|notes|docs)(?:/|$))[^/]+)/:rest*",
           destination: "/app/v1/:first/:rest*",
           permanent: false,
         },
-        {
-          source: "/app/v1/today",
-          destination: "/app/reminders",
-          permanent: true,
-        },
-        // Home, Reminders, Notes and Docs moved out of v1; query strings carry
-        // over, so older notification links still open their snooze sheet.
         { source: "/app/v1", destination: "/app", permanent: false },
-        {
-          source: "/app/v1/reminders",
-          destination: "/app/reminders",
-          permanent: false,
-        },
         {
           source: "/app/v1/:section(notes|docs)/:path*",
           destination: "/app/:section/:path*",

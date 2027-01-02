@@ -1,7 +1,7 @@
 /**
  * Colour tones shared by icon tiles and status pills. Pills and dots carry
  * a soft colour from a semantic token (brand = primary, indigo = docs,
- * violet = assistant, pink = reminders); icon tiles stay monochrome except
+ * violet = assistant); icon tiles stay monochrome except
  * for status tones; `muted` is the neutral one. Classes are spelled out in
  * full so Tailwind can see them at build time.
  */
@@ -36,7 +36,7 @@ export const toneSolid: Record<Tone, string> = {
   brand: "bg-primary text-primary-foreground",
   indigo: "bg-docs text-background",
   violet: "bg-assistant text-background",
-  pink: "bg-reminders text-background",
+  pink: "bg-coral text-background",
   success: "bg-success text-background",
   warning: "bg-warning text-background",
   info: "bg-info text-background",
@@ -49,7 +49,7 @@ export const tonePill: Record<Tone, string> = {
   brand: "border-primary/25 bg-primary/10 text-primary",
   indigo: "border-docs/25 bg-docs/10 text-docs",
   violet: "border-assistant/25 bg-assistant/10 text-assistant",
-  pink: "border-reminders/25 bg-reminders/10 text-reminders",
+  pink: "border-coral/25 bg-coral/10 text-coral",
   success: "border-success/25 bg-success/10 text-success",
   warning: "border-warning/30 bg-warning/12 text-warning",
   info: "border-info/25 bg-info/10 text-info",

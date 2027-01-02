@@ -10,7 +10,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { REVISE_ENABLED } from "@/lib/features";
 
 declare module "@tiptap/core" {
   interface Storage {
@@ -55,9 +54,6 @@ const groups: { title: string; items: Shortcut[] }[] = [
       { label: "Toggle sidebar", keys: ["Mod", "B"] },
       { label: "Toggle Assistant", keys: ["Mod", "J"] },
       { label: "Settings", keys: ["Mod", ","] },
-      ...(REVISE_ENABLED
-        ? [{ label: "Revise", keys: ["Mod", "Alt", "T"] }]
-        : []),
     ],
   },
   {

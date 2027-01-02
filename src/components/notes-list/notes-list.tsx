@@ -17,9 +17,9 @@ import {
   useCategoryFilter,
 } from "@/components/categories/category-filter";
 import { NewNoteButton } from "@/components/notes/new-note-button";
-import { useNow } from "@/components/reminders/use-now";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useNow } from "@/components/use-now";
 import { cn } from "@/lib/utils";
 import { type NoteListItem, NoteRow } from "./note-row";
 

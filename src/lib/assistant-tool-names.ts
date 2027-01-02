@@ -2,7 +2,6 @@
 export const CONFIRMED_TOOLS = [
   "trash_doc",
   "trash_note",
-  "delete_reminder",
   "delete_categories",
   "share_doc",
   "restore_backup",
@@ -18,7 +17,7 @@ export const BODY_EDIT_TOOLS = ["edit_doc", "edit_note"] as const;
 /** Tools that make a new page out of what the assistant writes. */
 export const CREATE_TOOLS = ["create_doc", "create_note"] as const;
 
-/** Tools after which the app's lists (sidebar, Notes, Reminders) are out of date. */
+/** Tools after which the app's lists (sidebar, Notes) are out of date. */
 export const WORKSPACE_WRITE_TOOLS: readonly string[] = [
   "create_doc",
   "create_note",
@@ -31,9 +30,6 @@ export const WORKSPACE_WRITE_TOOLS: readonly string[] = [
   "promote_note",
   "copy_doc_to_team",
   ...BODY_EDIT_TOOLS,
-  "create_reminder",
-  "update_reminder",
-  "complete_reminder",
   "categorize_items",
   "create_categories",
   "update_categories",

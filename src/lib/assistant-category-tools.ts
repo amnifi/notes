@@ -19,16 +19,15 @@ import {
   isCategoryIcon,
   SWATCHES,
 } from "@/lib/category";
-import { REVISE_ENABLED } from "@/lib/features";
-import { AVATAR_ICON_NAMES } from "@/lib/reminder-avatar";
+import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 
 const id = z.string().min(1).max(100);
 const icon = z
   .string()
-  .refine(isCategoryIcon, `Use one of ${AVATAR_ICON_NAMES.join(", ")}.`)
+  .refine(isCategoryIcon, `Use one of ${CATEGORY_ICON_NAMES.join(", ")}.`)
   .nullable()
   .describe(
-    `The icon on its card: ${AVATAR_ICON_NAMES.join(", ")}, or null to pick one from the name.`,
+    `The icon on its card: ${CATEGORY_ICON_NAMES.join(", ")}, or null to pick one from the name.`,
   );
 const name = z.string().trim().min(1).max(CATEGORY_NAME_MAX);
 const color = z
@@ -40,16 +39,12 @@ const color = z
   );
 const names = z.array(name).max(20);
 
-// Reminders drop out while Revise is hidden.
-const ITEMS = REVISE_ENABLED ? "notes, docs and reminders" : "notes and docs";
-const kind = REVISE_ENABLED
-  ? z.enum(["note", "doc", "reminder"])
-  : z.enum(["note", "doc"]);
+const ITEMS = "notes and docs";
+const kind = z.enum(["note", "doc"]);
 
 function urlOf(itemKind: CategoryKind, itemId: string) {
   if (itemKind === "note") return `/app/notes/${itemId}`;
-  if (itemKind === "doc") return `/app/docs/${itemId}`;
-  return "/app/reminders";
+  return `/app/docs/${itemId}`;
 }
 
 const shown = (c: Category) => ({
@@ -68,7 +63,7 @@ async function idsNamed(userId: string, wanted: string[]) {
 
 /**
  * Server-only: the assistant's tools for categories, the user's own labels
- * on notes, docs and reminders. Same rules as the picker in the app.
+ * on notes and docs. Same rules as the picker in the app.
  */
 export function categoryTools(userId: string) {
   return {
@@ -92,18 +87,16 @@ export function categoryTools(userId: string) {
         if (!found) return { error: "No category with that id or name." };
         return {
           category: shown(found.category),
-          items: found.items
-            .filter((item) => REVISE_ENABLED || item.kind !== "reminder")
-            .map((item) => ({
-              ...item,
-              url: urlOf(item.kind, item.id),
-            })),
+          items: found.items.map((item) => ({
+            ...item,
+            url: urlOf(item.kind, item.id),
+          })),
         };
       },
     }),
 
     categorize_items: tool({
-      description: `Put one or more ${ITEMS} into categories and/or take them out, by category name. Names that don't exist yet are made.${REVISE_ENABLED ? " A reminder that repeats is categorised as a whole series." : ""} Returns each item's categories after the change.`,
+      description: `Put one or more ${ITEMS} into categories and/or take them out, by category name. Names that don't exist yet are made. Returns each item's categories after the change.`,
       inputSchema: z.object({
         items: z.array(z.object({ kind, id })).min(1).max(BATCH_MAX),
         add: names.optional().describe("Category names to add."),
@@ -148,18 +141,17 @@ export function categoryTools(userId: string) {
       }),
       execute: async ({ items }) => {
         const out = [];
-        for (const itemKind of ["note", "doc", "reminder"] as const) {
+        for (const itemKind of ["note", "doc"] as const) {
           const ids = items
             .filter((item) => item.kind === itemKind)
             .map((item) => item.id);
           if (!ids.length) continue;
           const found = await categoriesOf(userId, itemKind, ids);
           for (const itemId of ids) {
-            const key = itemKind === "reminder" ? itemId.split("@")[0] : itemId;
             out.push({
               kind: itemKind,
               id: itemId,
-              categories: (found.get(key) ?? []).map((c) => c.name),
+              categories: (found.get(itemId) ?? []).map((c) => c.name),
             });
           }
         }

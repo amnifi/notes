@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { clearAllPanelValues } from "@/components/app/panel-store";
 import { forgetDocTabsMemory } from "@/components/docs/doc-tabs-store";
-import { forgetReviewSettings } from "@/components/reminders/use-review-settings";
 import { toast } from "@/components/ui/toast";
 import { identifyForAnalytics } from "@/lib/analytics-identify";
 import { signOut } from "@/lib/auth-client";
@@ -35,7 +34,6 @@ export function useSignOut() {
       forgetSignedInData();
       clearAllPanelValues();
       forgetDocTabsMemory();
-      forgetReviewSettings();
       router.replace("/login");
       router.refresh();
     });

@@ -1,8 +1,6 @@
 "use client";
 
-import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import {
-  BellPlusIcon,
   BotMessageSquareIcon,
   FilePlus2Icon,
   type LucideIcon,
@@ -16,8 +14,6 @@ import { createNote } from "@/app/app/notes/actions";
 import { InlineError } from "@/components/app/inline-error";
 import { hueClass, type NavHue } from "@/components/app/nav-config";
 import { useAssistant } from "@/components/assistant/assistant-provider";
-import { QuickAdd } from "@/components/reminders/quick-add";
-import { NewReminderDrawer } from "@/components/reminders/reminder-dialog";
 import {
   Dialog,
   DialogContent,
@@ -31,9 +27,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { REVISE_ENABLED } from "@/lib/features";
 import { cn } from "@/lib/utils";
 
 const tileClass =
@@ -79,10 +73,7 @@ function SubmitTile({
 }
 
 /**
- * Create: one tap to a blank note, a doc, a revision or the assistant, and
- * under them one line that adds a revision without leaving the page
- * ("call mom tomorrow 5pm"). A bottom sheet on phones (the
- * tab bar's + button), a dialog on desktop (the rail's + button).
+ * Start a note, doc or chat.
  */
 export function CreateSheet({
   open,
@@ -91,7 +82,6 @@ export function CreateSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [reminder, setReminder] = useState(false);
   const [offline, setOffline] = useState<"note" | "doc" | null>(null);
   // Said about this visit only; gone the next time the sheet opens.
   if (offline && !open) setOffline(null);
@@ -113,12 +103,7 @@ export function CreateSheet({
             : null
         }
       />
-      <div
-        className={cn(
-          "grid animate-rise gap-2",
-          REVISE_ENABLED ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
-        )}
-      >
+      <div className="grid animate-rise grid-cols-3 gap-2">
         <form
           action={createNote}
           onSubmit={(event) => {
@@ -140,19 +125,6 @@ export function CreateSheet({
         >
           <SubmitTile icon={FilePlus2Icon} hue="docs" label="Doc" />
         </form>
-        {REVISE_ENABLED ? (
-          <button
-            type="button"
-            className={cn(tileClass, hueClass.reminders)}
-            onClick={() => {
-              onOpenChange(false);
-              setReminder(true);
-            }}
-          >
-            <TileIcon icon={BellPlusIcon} />
-            Revision
-          </button>
-        ) : null}
         <button
           type="button"
           className={cn(tileClass, hueClass.assistant)}
@@ -165,21 +137,6 @@ export function CreateSheet({
           Ask AI
         </button>
       </div>
-      {REVISE_ENABLED ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-            Or add a revision
-          </p>
-          {open ? (
-            <QuickAdd
-              onAdded={() => {
-                onOpenChange(false);
-                toast.success("Revision added");
-              }}
-            />
-          ) : null}
-        </div>
-      ) : null}
     </>
   );
 
@@ -187,23 +144,17 @@ export function CreateSheet({
     <>
       {isMobile ? (
         <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
-          <DrawerPrimitive.VirtualKeyboardProvider>
-            <DrawerContent className="rounded-t-3xl">
-              <div className="flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
-                <div>
-                  <DrawerTitle className="text-xl font-extrabold">
-                    Create
-                  </DrawerTitle>
-                  <DrawerDescription>
-                    {REVISE_ENABLED
-                      ? "Start something new, or add a revision below."
-                      : "Start something new."}
-                  </DrawerDescription>
-                </div>
-                {body}
+          <DrawerContent className="rounded-t-3xl">
+            <div className="flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
+              <div>
+                <DrawerTitle className="text-xl font-extrabold">
+                  Create
+                </DrawerTitle>
+                <DrawerDescription>Start something new.</DrawerDescription>
               </div>
-            </DrawerContent>
-          </DrawerPrimitive.VirtualKeyboardProvider>
+              {body}
+            </div>
+          </DrawerContent>
         </Drawer>
       ) : (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -212,19 +163,12 @@ export function CreateSheet({
               <DialogTitle className="text-xl font-extrabold">
                 Create
               </DialogTitle>
-              <DialogDescription>
-                {REVISE_ENABLED
-                  ? "Start something new, or add a revision below."
-                  : "Start something new."}
-              </DialogDescription>
+              <DialogDescription>Start something new.</DialogDescription>
             </div>
             {body}
           </DialogContent>
         </Dialog>
       )}
-      {REVISE_ENABLED ? (
-        <NewReminderDrawer open={reminder} onOpenChange={setReminder} />
-      ) : null}
     </>
   );
 }

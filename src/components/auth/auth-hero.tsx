@@ -26,7 +26,7 @@ const floatClass = "animate-float [transform-box:fill-box]";
 /**
  * Hero composition for the sign-in screens: a violet sun with lime sparks
  * and a coral squiggle, and the app's four places as paper cards in their
- * section colours (a quick note, a doc, a reminder and an assistant reply).
+ * section colours (a quick note, a doc and an assistant reply).
  * Pure SVG from tokens, so it follows light and dark. Decorative only.
  */
 export function AuthHero({ className }: { className?: string }) {
@@ -194,42 +194,6 @@ export function AuthHero({ className }: { className?: string }) {
         <Spark x={398} y={189} s={0.55} className="fill-primary-foreground" />
         <rect x="424" y="176" width="88" height="9" rx="4.5" className="ink" />
         <rect x="424" y="194" width="62" height="9" rx="4.5" className="ink" />
-      </g>
-
-      {/* Reminder */}
-      <g className={floatClass} style={{ animationDelay: "-4s" }}>
-        <rect
-          x="318"
-          y="330"
-          width="214"
-          height="68"
-          rx="34"
-          className="paper"
-        />
-        <circle cx="352" cy="364" r="20" className="fill-reminders" />
-        <path
-          d="M345 368v-6a7 7 0 0 1 14 0v6l2 3h-18Zm4.5 5a2.5 2.5 0 0 0 5 0"
-          className="fill-none stroke-primary-foreground"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <rect
-          x="384"
-          y="350"
-          width="118"
-          height="10"
-          rx="5"
-          className="ink-solid"
-        />
-        <rect
-          x="384"
-          y="368"
-          width="64"
-          height="9"
-          rx="4.5"
-          className="fill-reminders/40"
-        />
       </g>
 
       {/* Sparks */}

@@ -9,7 +9,6 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { offerReminders } from "@/components/reminders/suggest";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { useTidy } from "./use-tidy";
@@ -20,21 +19,9 @@ import { useTidy } from "./use-tidy";
  * visual viewport shrinks when the keyboard opens; the bar follows its
  * bottom edge. Buttons keep the editor's focus, so the keyboard stays up.
  */
-export function KeyboardToolbar({
-  editor,
-  noteId,
-  children,
-}: {
-  editor: Editor;
-  /** Reminders suggested after a tidy-up link back to this note. */
-  noteId: string;
-  /** Extra buttons, e.g. "Remind me". */
-  children?: React.ReactNode;
-}) {
+export function KeyboardToolbar({ editor }: { editor: Editor }) {
   const [offset, setOffset] = useState(0);
-  const { tidy, tidying } = useTidy(editor, (markdown) =>
-    offerReminders(markdown, noteId),
-  );
+  const { tidy, tidying } = useTidy(editor);
   const state = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -96,7 +83,6 @@ export function KeyboardToolbar({
       >
         <ImageIcon />
       </ToolButton>
-      {children}
       <button
         type="button"
         onClick={tidy}

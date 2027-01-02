@@ -8,8 +8,7 @@ let timer: number | undefined;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  // One clock for every subscriber, ticking once a minute so "overdue" and
-  // "today" move on while the page stays open.
+  // Share one minute timer across the greeting and note lists.
   timer ??= window.setInterval(() => {
     now = new Date();
     for (const l of listeners) l();
