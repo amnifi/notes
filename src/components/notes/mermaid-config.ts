@@ -23,16 +23,9 @@ export const COLOR_TOKENS = {
   soft: "--diagram-soft",
 } as const satisfies Record<Exclude<keyof DiagramColors, "dark">, string>;
 
-const FONT = "var(--font-sans), sans-serif";
-
-/**
- * Flowchart finish, added only for flowcharts. Mermaid nests this under the
- * render's unique id, so it reaches no other diagram or page, and inline
- * `style` / `classDef` colours still win. The `diagram-*` classes come from
- * `polishFlowchart`. Colours are tokens, so they follow the theme directly.
- */
-function flowchartCss() {
-  return `
+/** Scope the editor styles to the generated flowchart SVG. */
+export function flowchartCss(renderId: string) {
+  return `#${renderId} {
     .node rect.label-container { rx: 12px; ry: 12px; }
     .node text { font-size: 15px; font-weight: 600; }
     .node .label-container { stroke-width: 1.3px; }
@@ -59,7 +52,7 @@ function flowchartCss() {
     .diagram-yes text { fill: var(--diagram-yes); }
     .diagram-no rect { fill: var(--diagram-no-soft); }
     .diagram-no text { fill: var(--diagram-no); }
-  `;
+  }`;
 }
 
 /**
@@ -68,19 +61,14 @@ function flowchartCss() {
  * derive their fills from it and would vanish on a white or black one; boxes
  * then ask for the page colour through `mainBkg`.
  */
-export function mermaidConfig(
-  colors: DiagramColors,
-  flowchart = false,
-): MermaidConfig {
+export function mermaidConfig(colors: DiagramColors): MermaidConfig {
   return {
     startOnLoad: false,
     securityLevel: "strict",
     suppressErrorRendering: true,
     theme: "base",
-    fontFamily: FONT,
     themeVariables: {
       darkMode: colors.dark,
-      fontFamily: FONT,
       background: colors.background,
       primaryColor: colors.soft,
       primaryTextColor: colors.foreground,
@@ -96,15 +84,12 @@ export function mermaidConfig(
       clusterBkg: colors.background,
       clusterBorder: colors.border,
     },
-    // SVG text, so labels take the app's font and theme without HTML inside.
-    htmlLabels: false,
     flowchart: {
       nodeSpacing: 56,
       rankSpacing: 56,
       padding: 14,
       curve: "rounded",
     },
-    themeCSS: flowchart ? flowchartCss() : "",
   };
 }
 

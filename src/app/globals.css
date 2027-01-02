@@ -931,6 +931,7 @@
     @apply my-4 max-w-full overflow-hidden rounded-xl border border-t-2 border-t-table-hairline bg-background;
   }
   .note-content .mermaid-canvas svg {
+    --mermaid-fontFamily: var(--font-sans), sans-serif;
     @apply mx-auto block;
   }
   /* Table frame: white or black, a violet hairline on top, a tile and a

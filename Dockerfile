@@ -6,7 +6,7 @@
 # Dev dependencies stay installed: migrations run through drizzle-kit, and
 # drizzle.config.ts loads @next/env, both devDependencies.
 
-FROM node:24-slim AS base
+FROM node:26-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 # pnpm at the version pinned in "packageManager", installed with npm rather

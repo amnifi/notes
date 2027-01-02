@@ -25,6 +25,7 @@ import {
   type DiagramColors,
   diagramLabel,
   errorLine,
+  flowchartCss,
   isVertical,
   mermaidConfig,
   naturalWidth,
@@ -32,7 +33,7 @@ import {
 import { polishFlowchart } from "./mermaid-polish";
 
 let mermaidLoad: Promise<Mermaid> | null = null;
-// Mermaid renders through one shared scratch node, so draws go one at a time.
+// Keep the shared theme configuration stable during each render.
 let queue: Promise<unknown> = Promise.resolve();
 /** Never reused, so every SVG's markers and styles have ids of their own. */
 let renders = 0;
@@ -79,6 +80,12 @@ function polish(svg: string, source: string) {
   try {
     const element = host.querySelector("svg");
     if (!element) return svg;
+    const style = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "style",
+    );
+    style.textContent = flowchartCss(CSS.escape(element.id));
+    element.prepend(style);
     polishFlowchart(element, isVertical(source));
     return host.innerHTML;
   } catch {
@@ -98,7 +105,6 @@ function draw(id: string, source: string, theme: string) {
     try {
       const { diagramType } = await mermaid.parse(source);
       const flowchart = diagramType.startsWith("flowchart");
-      if (flowchart) mermaid.initialize(mermaidConfig(colors, true));
       const { svg } = await mermaid.render(renderId, source);
       return {
         source,

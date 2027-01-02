@@ -5,7 +5,7 @@ a team or by link, an in-app assistant and an MCP server.
 
 ## Getting started
 
-Requires Node 24, pnpm and Docker.
+Requires Node 26, pnpm and Docker.
 
 ```bash
 pnpm install
