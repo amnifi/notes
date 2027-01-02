@@ -7,4 +7,3 @@ export * from "./docs";
 export * from "./notes";
 export * from "./presence";
 export * from "./push";
-export * from "./reminders";

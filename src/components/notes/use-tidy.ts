@@ -8,13 +8,9 @@ import { toast } from "@/components/ui/toast";
 
 /**
  * "Tidy up" for a quick thought: a title line, fixed typos, bullets and
- * to-dos. The toast offers to put the original back. `onTidied` sees the
- * new Markdown, e.g. to offer reminders for dated to-dos.
+ * to-dos. The toast offers to put the original back.
  */
-export function useTidy(
-  editor: Editor | null,
-  onTidied?: (markdown: string) => void,
-) {
+export function useTidy(editor: Editor | null) {
   const router = useRouter();
   const [tidying, setTidying] = useState(false);
 
@@ -71,7 +67,6 @@ export function useTidy(
           .run();
       },
     });
-    onTidied?.(tidied);
   }
 
   return { tidy, tidying };

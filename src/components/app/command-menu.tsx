@@ -48,7 +48,6 @@ import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useSession } from "@/lib/auth-client";
-import { REVISE_ENABLED } from "@/lib/features";
 import { cn } from "@/lib/utils";
 
 type CommandMenuState = {
@@ -71,8 +70,7 @@ export function useCommandMenu() {
 /** Holds the palette's open state so the top bar, sidebar and bottom nav can
  * all open it, and binds the app-wide keys: ⌘K / Ctrl+K (search), ⌘O /
  * Ctrl+O (jump to a page, Obsidian's quick switcher), ⌘⌥N / Ctrl+Alt+N (new
- * note), ⌘⌥D / Ctrl+Alt+D (new doc) and ⌘⌥T / Ctrl+Alt+T (Reminders, while
- * Revise is shown). Browsers keep Ctrl+N and Ctrl+T for themselves, hence
+ * note) and ⌘⌥D / Ctrl+Alt+D (new doc). Browsers keep Ctrl+N, hence
  * Alt. */
 export function CommandMenuProvider({
   children,
@@ -109,10 +107,6 @@ export function CommandMenuProvider({
         event.preventDefault();
         setOpen(false);
         startTransition(() => createRootDoc());
-      } else if (REVISE_ENABLED && event.altKey && code === "KeyT") {
-        event.preventDefault();
-        setOpen(false);
-        router.push("/app/reminders");
       }
     }
     document.addEventListener("keydown", onKeyDown);
@@ -537,9 +531,6 @@ function CommandMenu() {
                     <span className="min-w-0 flex-1 truncate font-bold">
                       {item.label}
                     </span>
-                    {item.href === "/app/reminders" ? (
-                      <Shortcut keys={["⌥", "T"]} />
-                    ) : null}
                     <EnterHint />
                   </CommandPrimitive.Item>
                 ))}

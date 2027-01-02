@@ -1,30 +1,30 @@
-import { AVATAR_ICON_NAMES } from "@/lib/reminder-avatar";
+import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 
 /**
  * Categories as the browser and server both see them: the shape, the colour
  * set and the limits. The database side is in `categories.ts`.
  */
 
-export type CategoryKind = "note" | "doc" | "reminder";
+export type CategoryKind = "note" | "doc";
 
 export type Category = {
   id: string;
   name: string;
   /** `#rrggbb`; null is neutral. */
   color: string | null;
-  /** A name from `AVATAR_ICON_NAMES`; null or absent picks one from the name. */
+  /** A name from `CATEGORY_ICON_NAMES`; null or absent picks one from the name. */
   icon?: string | null;
 };
 
 export function isCategoryIcon(value: string) {
-  return (AVATAR_ICON_NAMES as readonly string[]).includes(value);
+  return (CATEGORY_ICON_NAMES as readonly string[]).includes(value);
 }
 
 export const CATEGORY_NAME_MAX = 40;
 /** Most categories one user keeps. */
 export const CATEGORIES_MAX = 100;
 
-/** Preset colours, shared with reminder avatars. */
+/** Category colours. */
 export const SWATCHES = [
   { value: "#ef4444", label: "Red" },
   { value: "#f97316", label: "Orange" },

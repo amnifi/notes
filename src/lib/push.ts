@@ -11,8 +11,6 @@ export type PushMessage = {
   url: string;
   /** Notifications sharing a tag replace each other. */
   tag?: string;
-  /** Adds Done and Snooze buttons that act on this reminder. */
-  reminderId?: string;
 };
 
 const publicKey = process.env.VAPID_PUBLIC_KEY;

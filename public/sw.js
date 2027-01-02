@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Payload sent by src/lib/push.ts: { title, body, url, tag, reminderId }.
+// Payload sent by src/lib/push.ts: { title, body, url, tag }.
 self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? {};
   event.waitUntil(
@@ -110,16 +110,7 @@ self.addEventListener("push", (event) => {
       icon: `/icons/icon-192.png?v=${ICON_VERSION}`,
       // One notification per item: a repeat replaces it instead of stacking.
       tag: data.tag,
-      data: { url: data.url || "/app", reminderId: data.reminderId },
-      // A reminder stays until it's dealt with. Browsers without action
-      // buttons (iOS) just open the app on a tap.
-      requireInteraction: Boolean(data.reminderId),
-      actions: data.reminderId
-        ? [
-            { action: "done", title: "Done" },
-            { action: "snooze", title: "Snooze 1 hour" },
-          ]
-        : [],
+      data: { url: data.url || "/app" },
     }),
   );
 });
@@ -141,25 +132,7 @@ async function openApp(url) {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const { url: path, reminderId } = event.notification.data ?? {};
+  const { url: path } = event.notification.data ?? {};
   const url = new URL(path || "/app", self.location.origin);
-  if (reminderId && (event.action === "done" || event.action === "snooze")) {
-    event.waitUntil(
-      (async () => {
-        const response = await fetch(
-          `/api/reminders/${encodeURIComponent(reminderId)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: event.action }),
-          },
-        ).catch(() => null);
-        // Signed out or offline: open its snooze sheet so it can be done
-        // there.
-        if (!response?.ok) await openApp(url);
-      })(),
-    );
-    return;
-  }
   event.waitUntil(openApp(url));
 });

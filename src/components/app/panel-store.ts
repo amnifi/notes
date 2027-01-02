@@ -4,7 +4,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 
 /**
  * A tiny keyed store that lets a page and the library panel beside it share
- * a little view state (the reminders tab, a category filter) and lets the
+ * a little view state (a category filter) and lets the
  * page publish what the panel lists (its groups and categories). Values
  * live for the tab's session; a page clears what it published when it
  * leaves (or is hidden by Activity), so the panel never shows stale data.
@@ -55,8 +55,7 @@ export function usePanelValue<T>(key: string): T | undefined {
   );
 }
 
-/** State shared with the panel under `key`; plain local state without one
- * (e.g. the reminders on Home, which have no panel of their own). */
+/** State shared with the panel under key, or local state without one. */
 export function useSharedState<T>(
   key: string | undefined,
   initial: T,

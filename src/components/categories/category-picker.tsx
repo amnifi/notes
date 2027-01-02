@@ -486,7 +486,7 @@ function EditCategory({
 }
 
 /**
- * An open note's, doc's or reminder's categories with the picker: each pick
+ * Categories on an open note or doc. Each pick
  * saves right away.
  */
 export function ItemCategories({
@@ -565,44 +565,5 @@ export function ItemCategories({
       still has to be seen. */}
       {pickerOpen ? null : <InlineError message={error} className="text-xs" />}
     </>
-  );
-}
-
-/**
- * The picker over a form's own state, for something not saved yet (a new
- * reminder) or saved with the rest of the form.
- */
-export function CategoryField({
-  id,
-  value,
-  onChange,
-}: {
-  id?: string;
-  value: Category[];
-  onChange: (next: Category[]) => void;
-}) {
-  const shown = useResolvedCategories(value);
-  return (
-    <CategoryPicker
-      value={shown}
-      onChange={onChange}
-      trigger={
-        <button
-          id={id}
-          type="button"
-          className="flex min-h-10 w-full min-w-0 items-center gap-2 rounded-xl border border-input bg-background px-3 py-1.5 text-left text-sm outline-none hover:border-ring/40 focus-visible:ring-3 focus-visible:ring-ring/40 data-popup-open:border-ring/50"
-        >
-          <TagIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          {shown.length ? (
-            <CategoryChips categories={shown} />
-          ) : (
-            <span className="text-muted-foreground">No category</span>
-          )}
-        </button>
-      }
-    />
   );
 }

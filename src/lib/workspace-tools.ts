@@ -1,20 +1,17 @@
 import { tool } from "ai";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { member, organization, reminder, session, user } from "@/db/schema";
+import { member, organization, session, user } from "@/db/schema";
 import { getUserWebSearch } from "@/lib/ai";
 import { backupTools } from "@/lib/assistant-backup-tools";
 import { categoryTools } from "@/lib/assistant-category-tools";
-import { validTimeZone } from "@/lib/assistant-context";
-import { reminderTools } from "@/lib/assistant-reminder-tools";
 import { shareTools } from "@/lib/assistant-share-tools";
 import {
   CONFIRMED_TOOLS,
   WORKSPACE_WRITE_TOOLS,
 } from "@/lib/assistant-tool-names";
 import { readTools, webTools, writeTools } from "@/lib/assistant-tools";
-import { REVISE_ENABLED } from "@/lib/features";
 import { listTeams, type Space } from "@/lib/space";
 import { overUsageLimit } from "@/lib/usage-limit";
 import { workspaceAccessError } from "@/lib/user-verification";
@@ -33,7 +30,6 @@ import type { WebSearchTarget } from "@/lib/web-search";
 type Context = {
   userId: string;
   space: Space;
-  timeZone: string;
   search: WebSearchTarget | null;
 };
 
@@ -58,21 +54,17 @@ function spaceTools(userId: string) {
 
     whoami: tool({
       description:
-        "Return the signed-in user, the space tools use when none is passed, and the time zone reminders are read in.",
+        "Return the signed-in user, default space and current UTC time.",
       inputSchema: z.object({}),
       execute: async () => {
         const [me] = await db
           .select({ id: user.id, name: user.name, email: user.email })
           .from(user)
           .where(eq(user.id, userId));
-        const [space, timeZone] = await Promise.all([
-          defaultSpace(userId),
-          defaultTimeZone(userId),
-        ]);
+        const space = await defaultSpace(userId);
         return {
           ...me,
           defaultSpace: space ?? { id: PERSONAL, name: "Personal" },
-          timeZone,
           now: new Date().toISOString(),
         };
       },
@@ -80,7 +72,7 @@ function spaceTools(userId: string) {
   };
 }
 
-function toolsFor({ userId, space, timeZone, search }: Context) {
+function toolsFor({ userId, space, search }: Context) {
   return {
     ...spaceTools(userId),
     ...readTools(userId, space),
@@ -88,7 +80,6 @@ function toolsFor({ userId, space, timeZone, search }: Context) {
     ...categoryTools(userId),
     ...shareTools(userId),
     ...backupTools(userId),
-    ...(REVISE_ENABLED ? reminderTools(userId, space, timeZone) : {}),
     ...(search ? webTools(search) : {}),
   };
 }
@@ -106,22 +97,6 @@ const callFields = {
       `Space to work in: "${PERSONAL}" or a team id from list_spaces. Defaults to the space last open in the app.`,
     ),
 };
-const reminderFields = {
-  ...callFields,
-  timeZone: z
-    .string()
-    .max(64)
-    .optional()
-    .describe(
-      'IANA time zone the reminder times are read and shown in, e.g. "Europe/Berlin". Defaults to the zone of the user\'s latest reminder, else UTC.',
-    ),
-};
-
-const REMINDER_TOOLS = new Set(
-  Object.keys(reminderTools("", null, "UTC")).filter((name) =>
-    name.includes("reminder"),
-  ),
-);
 const WEB_TOOLS = new Set(
   Object.keys(
     webTools({ baseUrl: "", trust: "public", auth: { type: "none" } }),
@@ -136,7 +111,7 @@ const SPACELESS = new Set([
 export type WorkspaceToolInfo = {
   name: string;
   description: string;
-  /** The tool's input plus `space` (and `timeZone` for reminders). */
+  /** Tool input with optional space. */
   inputSchema: z.ZodObject;
   /** Changes something (needs write access). */
   write: boolean;
@@ -151,7 +126,6 @@ export const WORKSPACE_TOOLS: readonly WorkspaceToolInfo[] = Object.entries(
   toolsFor({
     userId: "",
     space: null,
-    timeZone: "UTC",
     search: { baseUrl: "", trust: "public", auth: { type: "none" } },
   }),
 ).map(([name, definition]) => {
@@ -162,9 +136,7 @@ export const WORKSPACE_TOOLS: readonly WorkspaceToolInfo[] = Object.entries(
       typeof definition.description === "string"
         ? definition.description
         : name,
-    inputSchema: SPACELESS.has(name)
-      ? schema
-      : schema.extend(REMINDER_TOOLS.has(name) ? reminderFields : callFields),
+    inputSchema: SPACELESS.has(name) ? schema : schema.extend(callFields),
     write: WORKSPACE_WRITE_TOOLS.includes(name),
     destructive: (CONFIRMED_TOOLS as readonly string[]).includes(name),
     web: WEB_TOOLS.has(name),
@@ -200,16 +172,6 @@ async function resolveSpace(userId: string, id: string) {
   return row;
 }
 
-async function defaultTimeZone(userId: string) {
-  const [latest] = await db
-    .select({ timeZone: reminder.timeZone })
-    .from(reminder)
-    .where(and(eq(reminder.userId, userId), isNotNull(reminder.timeZone)))
-    .orderBy(desc(reminder.createdAt))
-    .limit(1);
-  return validTimeZone(latest?.timeZone ?? undefined);
-}
-
 /** Whether web search is set up, so the web tools can be listed. */
 export async function hasWebSearch(userId: string) {
   return (await getUserWebSearch(userId)) !== null;
@@ -236,13 +198,8 @@ export async function runWorkspaceTool(
   if (!parsed.success) {
     return { error: `Invalid input: ${z.prettifyError(parsed.error)}` };
   }
-  const {
-    space: spaceId,
-    timeZone,
-    ...input
-  } = parsed.data as {
+  const { space: spaceId, ...input } = parsed.data as {
     space?: string;
-    timeZone?: string;
   } & Record<string, unknown>;
 
   const space =
@@ -260,9 +217,6 @@ export async function runWorkspaceTool(
   const tools: Record<string, unknown> = toolsFor({
     userId,
     space,
-    timeZone: timeZone
-      ? validTimeZone(timeZone)
-      : await defaultTimeZone(userId),
     search,
   });
   const definition = tools[name] as {

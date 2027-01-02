@@ -22,7 +22,7 @@ import { getActiveSpace } from "@/lib/space";
 const LIMIT = 6;
 
 /**
- * Home while Revise is hidden: what you pinned, then the notes and docs
+ * Home: what you pinned, then the notes and docs
  * edited last in the active space. Request-bound, so behind `<Suspense>`.
  */
 export async function HomeItems() {

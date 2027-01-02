@@ -10,7 +10,6 @@ import { MotionProvider } from "@/components/app/motion-provider";
 import { PageTransition } from "@/components/app/page-transition";
 import { PresenceHeartbeat } from "@/components/app/presence-heartbeat";
 import { RememberAppPath } from "@/components/app/remember-app-path";
-import { RemindersBadge } from "@/components/app/reminders-badge";
 import {
   SidebarDocs,
   SidebarDocsSkeleton,
@@ -28,8 +27,6 @@ import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { PushSync } from "@/components/pwa/push-sync";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listDocTree, listSharedWithMe, listStarred } from "@/lib/docs";
-import { REVISE_ENABLED } from "@/lib/features";
-import { dueReminderTimes } from "@/lib/reminders";
 import { getCurrentSession, getCurrentUser } from "@/lib/session";
 import { getActiveSpace } from "@/lib/space";
 
@@ -58,17 +55,6 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
         <CommandMenuProvider>
           <AssistantProvider>
             <AppRail
-              badges={
-                REVISE_ENABLED
-                  ? {
-                      "/app/reminders": (
-                        <Suspense fallback={null}>
-                          <DueRemindersBadge />
-                        </Suspense>
-                      ),
-                    }
-                  : {}
-              }
               userMenu={
                 <Suspense
                   fallback={<Skeleton className="size-8 rounded-full" />}
@@ -133,19 +119,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
               </main>
             </div>
             <AssistantPanel />
-            <BottomNav
-              badges={
-                REVISE_ENABLED
-                  ? {
-                      "/app/reminders": (
-                        <Suspense fallback={null}>
-                          <DueRemindersBadge className="right-1" />
-                        </Suspense>
-                      ),
-                    }
-                  : {}
-              }
-            />
+            <BottomNav />
           </AssistantProvider>
         </CommandMenuProvider>
       </MotionProvider>
@@ -169,19 +143,6 @@ async function CurrentCaptureSync() {
   const { session, user } = await getCurrentSession();
   // Viewing as someone else must not send their own device's notes as them.
   return session.impersonatedBy ? null : <CaptureSync userId={user.id} />;
-}
-
-/** Reminders overdue or due today, in the active space. */
-async function DueRemindersBadge({
-  className = "top-0 right-0",
-}: {
-  className?: string;
-}) {
-  const [user, space] = await Promise.all([getCurrentUser(), getActiveSpace()]);
-  // A day and a bit ahead covers the end of today in any zone, DST included.
-  const before = new Date(Date.now() + 26 * 60 * 60 * 1000);
-  const times = await dueReminderTimes(user.id, space, before);
-  return <RemindersBadge times={times} className={className} />;
 }
 
 /** Pinned docs, for the Docs column's Pinned filter. */

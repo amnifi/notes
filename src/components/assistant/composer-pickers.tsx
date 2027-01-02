@@ -2,7 +2,6 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import {
-  BellIcon,
   BotIcon,
   CalendarClockIcon,
   CloudUploadIcon,
@@ -57,7 +56,7 @@ import type { AiProvider } from "@/lib/ai-settings";
 import {
   type AttachedFile,
   MAX_ATTACHED_FILES,
-  SHOWN_TOOL_PICKS,
+  TOOL_PICKS,
   type ToolPickId,
 } from "@/lib/assistant-picks";
 import { cn } from "@/lib/utils";
@@ -70,7 +69,6 @@ export const TOOL_ICONS: Record<ToolPickId, LucideIcon> = {
   organize: FolderTreeIcon,
   share: Share2Icon,
   trash: Trash2Icon,
-  reminders: BellIcon,
   categories: TagIcon,
   backup: CloudUploadIcon,
   edit: PencilLineIcon,
@@ -399,7 +397,7 @@ export function ToolPicker({
             No tool by that name.
           </CommandEmpty>
           <CommandGroup>
-            {SHOWN_TOOL_PICKS.map((pick) => {
+            {TOOL_PICKS.map((pick) => {
               const Icon = TOOL_ICONS[pick.id];
               const reason = available[pick.id];
               return (

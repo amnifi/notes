@@ -47,7 +47,7 @@ accounts without a verified email need an admin (or the emailed link).
 
 ## Connect AI clients
 
-Everything the in-app assistant can do (notes, docs, sharing, reminders,
+Everything the in-app assistant can do (notes, docs, sharing,
 categories, tags, trash, spaces, and web search when it's set up) is also available to
 outside agents, through the same server functions and access checks
 (`src/lib/workspace-tools.ts`).

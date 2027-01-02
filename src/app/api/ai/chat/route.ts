@@ -20,17 +20,16 @@ import { saveChat } from "@/lib/assistant-chats";
 import {
   assistantContextSchema,
   describeContext,
-  validTimeZone,
 } from "@/lib/assistant-context";
 import { editTools } from "@/lib/assistant-edit-tools";
 import { withAttachedFiles, withImages } from "@/lib/assistant-files";
 import {
   messageMetadataSchema,
+  normalizeChatHistory,
   readMetadata,
   TOOL_PICKS,
 } from "@/lib/assistant-picks";
 import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-prompt";
-import { reminderTools } from "@/lib/assistant-reminder-tools";
 import { shareTools } from "@/lib/assistant-share-tools";
 import {
   ASK_TOOL,
@@ -46,7 +45,6 @@ import {
   writeTools,
 } from "@/lib/assistant-tools";
 import { auth } from "@/lib/auth";
-import { REVISE_ENABLED } from "@/lib/features";
 import { knownLinks } from "@/lib/known-links";
 import { inputLoadsOutside } from "@/lib/outside-content";
 import { secretboxConfigured } from "@/lib/secretbox";
@@ -111,7 +109,7 @@ export async function POST(request: Request) {
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return error("Bad request", 400);
   const messages = await safeValidateUIMessages({
-    messages: body.data.messages,
+    messages: normalizeChatHistory(body.data.messages),
     metadataSchema: messageMetadataSchema,
   });
   if (!messages.success) return error("Bad request", 400);
@@ -165,15 +163,6 @@ export async function POST(request: Request) {
     ...categoryTools(session.user.id),
     ...shareTools(session.user.id),
     ...backupTools(session.user.id, context.editor?.id ?? null),
-    // Revise is hidden: no reminder tools until it's back (or removed).
-    ...(REVISE_ENABLED
-      ? reminderTools(
-          session.user.id,
-          space,
-          validTimeZone(context.timeZone),
-          context.hour12,
-        )
-      : {}),
     ...(context.editor?.canEdit ? editTools() : {}),
     ...(search ? webTools(search, links) : {}),
   };

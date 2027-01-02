@@ -1,5 +1,4 @@
 import {
-  BellIcon,
   FileTextIcon,
   type LucideIcon,
   SparklesIcon,
@@ -23,11 +22,6 @@ const places: { label: string; icon: LucideIcon; className: string }[] = [
     label: "Nested docs",
     icon: FileTextIcon,
     className: "border-docs/25 bg-docs/10 text-docs",
-  },
-  {
-    label: "Revise",
-    icon: BellIcon,
-    className: "border-reminders/25 bg-reminders/10 text-reminders",
   },
   {
     label: "AI assistant",
@@ -87,7 +81,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <aside className="relative hidden min-w-0 flex-1 flex-col justify-center gap-10 overflow-hidden px-12 py-12 lg:flex xl:px-20">
         <div className="max-w-xl animate-rise">
           <p className="text-xs font-extrabold tracking-wide text-primary uppercase">
-            Notes, docs and revisions
+            Notes and docs
           </p>
           <h2 className="mt-3 text-5xl/[1.05] font-black tracking-tight text-foreground xl:text-6xl/[1.02]">
             Write it down now.

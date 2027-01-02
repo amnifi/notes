@@ -1451,7 +1451,7 @@ function EmptyState({
         <p className="mx-auto max-w-xs text-sm text-balance text-muted-foreground">
           {ready === false
             ? "Connect a model and you can ask about, write and tidy your notes from anywhere."
-            : "Ask about your notes, docs and revisions. Type / to add pages, # to pick tools."}
+            : "Ask about your notes and docs. Type / to add pages, # to pick tools."}
         </p>
       </div>
       {ready === false ? (

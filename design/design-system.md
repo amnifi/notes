@@ -125,7 +125,6 @@ which is monochrome. Controls use the indigo accent.
 | --- | --- | --- |
 | `notes` | `#F2762E` (tangerine) | `#FF9A5C` |
 | `docs` | `#2F7FE0` (blue) | `#6AAEFF` |
-| `reminders` | `#EF4B5C` (coral red) | `#FF7A86` |
 | `assistant` | `#A63EE8` (magenta violet) | `#D07BFF` |
 | `tags` | `#0D9E94` (teal) | `#3FD6C8` |
 
@@ -134,7 +133,7 @@ which is monochrome. Controls use the indigo accent.
 Set the hue on a parent, then use the derived utilities:
 
 ```tsx
-<div className="hue-reminders">
+<div className="hue-notes">
   <span className="bg-hue-soft text-hue ring-1 ring-hue ring-inset">
     <BellIcon className="fill-hue-soft" />
   </span>
@@ -143,7 +142,7 @@ Set the hue on a parent, then use the derived utilities:
 
 | Utility | Effect |
 | --- | --- |
-| `hue-notes`, `hue-docs`, `hue-reminders`, `hue-assistant`, `hue-tags`, `hue-primary`, `hue-muted` | Set `--hue` |
+| `hue-notes`, `hue-docs`, `hue-assistant`, `hue-tags`, `hue-primary`, `hue-muted` | Set `--hue` |
 | `text-hue` / `bg-hue` / `border-hue` | Use the hue as-is |
 | `bg-hue-soft` | A 13% hue tint, for tiles and pills |
 | `ring-hue` | A 28% hue ring |
@@ -230,7 +229,7 @@ Raised macOS buttons use a hairline plus a 0.5px inset highlight (see
   `pb-10`, panes that fill the window add none). Home uses `max-w-4xl`;
   Settings and Admin content sits at `max-w-3xl` beside their sidebar.
 - Vertical rhythm: `gap-6` / `gap-8` between sections, `gap-3` inside a section.
-- Touch targets: ≥ 40px on phones (`h-10 md:h-7` is the usual pattern); the reminder Home and panel use 44px.
+- Touch targets: ≥ 40px on phones (`h-10 md:h-7` is the usual pattern).
 - `pb-safe-nav` clears the phone tab bar and the home indicator; `pb-safe` covers
   the safe area alone.
 - No horizontal page scroll at 360px; wide content scrolls inside its own frame.
@@ -269,7 +268,7 @@ Motion 14 (`motion/react`, formerly Framer Motion) is wrapped by `MotionProvider
 
 - shared-layout indicators (`layoutId`): the phone tab-bar pill and the phone
   settings tabs
-- `AnimatePresence` exits, such as completed reminders folding away
+- `AnimatePresence` exits
 
 Use plain CSS for everything simpler.
 
@@ -280,8 +279,7 @@ page fades out and the new one rises in.
 
 ### Rules
 
-- Never delay an action for an animation. Run the action first, then animate
-  (for example, reminder completion).
+- Run the action before animating.
 - Nothing moves inside the editor while typing; the save state changes colour
   and icon only.
 - Animate entries once. Don't re-animate on rerender or on each stream chunk.
@@ -315,7 +313,7 @@ page fades out and the new one rises in.
   - Paper cards on a hue wash, a lime `spark`, and a slow float.
   - They are decorative (`aria-hidden`); the copy beside them carries the
     meaning.
-  - Kinds: notes, docs, reminders, search, trash, pinned, shared, tags,
+  - Kinds: notes, docs, search, trash, pinned, shared, tags,
     assistant, team, error, lost, done.
 - **Logo:** Amnifi family mark (Orbit kit). `LogoMark` is a lowercase "n" in ivory with a
   gold dot `#FFC53D` on an ink tile (`--mark`, `--mark-glyph`, `--mark-dot`; tile corner 25%,
@@ -363,25 +361,10 @@ page fades out and the new one rises in.
 | Folders | A folder is a doc with `isFolder`: no body, it only groups docs and folders. Its page ("Open folder page" in the tree menu, or a card) lists what's inside with New doc / New folder, Share and the access pills; it moves, trashes and shares like a doc. |
 | `MoveDocDialog` (`src/components/docs/move-doc-dialog.tsx`) | "Move to…" in a doc's ⋯ and right-click menus: a searchable tree of its space plus Top level; the current parent is marked. Only the doc's author can change its parent. |
 | `ConfirmDialog` | Destructive confirms: red warning tile and solid red button |
-| `CreateSheet` | Note, Doc, Revision or Ask AI, plus a one-line revision add (`QuickAdd`, "call mom tomorrow 5pm"), as calm Whisper tiles (`bg-sidebar`, hairline, accent border on hover). A drawer on phones, a dialog on desktop, opened from the rail's New (⊕) or the tab bar's ⊕. |
-| `SnoozeSheet` | What a reminder notification's tap opens (`/app/reminders?snooze=<row key>`): one-tap times (15 minutes, 1 hour, 3 hours, This evening, Tomorrow, Next week), a typed time ("fri 4pm"), Mark done, and Open note/doc. A drawer on phones, a dialog on desktop. The notification's own buttons stay Done and Snooze 1 hour. |
+| `CreateSheet` | New note, new doc or Ask AI. A drawer on phones and a dialog on desktop. |
 | `SidePanel` (`side-panel.tsx`) | A panel over the page: right-side `Sheet` on desktop, bottom `Drawer` on phones, with an eyebrow, a title, a 44px close and its own scroll. |
-| `RemindersHome` (`src/components/reminders/reminders-home.tsx`) | Home (`/app`), Revise (`/app/reminders`) and the calendar (`/app/reminders/calendar`). A date line with a Calendar (or List) link on the right, then the header: count line, an Edit button when a category is picked, and one New revision button ("New" on phones). Then a sideways-scrolling row of filter chips: All, each category (its icon in its colour, open count), Uncategorized when it has any, and a dashed New category chip. A pick filters in place and keeps `?category=<id>` (and `?month=`), so Back and links work. Home then lists Due (overdue and today, a quiet line when nothing is) and Upcoming (everything later or undated), each with a one-line hint under its title; Reminders has All / Upcoming / Completed tabs grouped Overdue, Due today, Tomorrow, Next 7 days, Later, No date; the calendar shows `MonthCalendar`. All use `ReminderCard`s (icon tile, title, a `done/total` badge and a primary progress bar for a revision, categories, notes preview, due pill — "Overdue · 3 days ago" once two days late — schedule or repeat, a 44px complete button). A category's icon is its own (`icon`, picked in New or Edit category, from the reminder icon set; until then Work and Personal get a fitting one, others a folder). Chips list empty categories and ones with reminders, not labels used only on notes or docs. A series shows as one card, its earliest open time. All open reminders reach the browser, so chips and lists agree, by the viewer's clock. |
-| `MonthCalendar` (`month-calendar.tsx`) | A card with the month's name, Today (when away from it) and 44px previous / next buttons; a Monday-first grid of whole weeks, each day a button (48px tall on phones) with its number (today on a primary circle, the picked day on a primary/10 fill) and up to three dots: the reminder's or its category's colour, `hue` without one, `destructive` when overdue, muted when done, then "+n". Days of other months are faded and open their month. Under it the picked day's `ReminderCard`s, or a "Nothing planned" empty state. Months load from the server (`?month=`); the browser sorts times into its own days. |
-| Revisions | In the interface every reminder is a "revision" and the section is "Revise"; code, routes, the database and assistant tools keep the reminder names. Spaced reviews are a revision with a `spaced` repeat: "Spaced review" in the repeat picker (or `?add=revision`) starts now with the user's review intervals from Settings › Revision (`reminder_settings`; default 1, 4, 14, 30 days). Settings › Revision is one Review schedule row: a hairline preview card ("New revisions use" plus the set's name or Custom, a Today pill and a violet Day n pill per review, "6 reviews over about 5 weeks", and Edit days), then the user's sets (`reviewSets`, starting as the app's `REVIEW_PRESETS`: Exam soon, Doubling, Standard, Steady, Long-term, Lifelong) as radio-style cards in two columns from `sm` (check circle, name, reviews and span, days; the one in use gets the selected primary ring and fill), each with a ⋯ menu (Edit, Make a copy, Delete with an Undo toast), and New set. Past six sets a search box (name, or days like "30") sits above them and the list scrolls inside a `ScrollArea` (about 3½ rows from `sm`, 4½ cards on phones); no match shows a Clear search link. Edit days, New set and Edit share one dialog: days as "1, 3, 7, 21" with a live preview, and a name (optional for Edit days, to keep them as a set; up to 20 sets, a new set with a taken name replaces it, a rename can't take one). A new set starts being used; editing the set in use keeps it in use. The Repeat field lists the sets under Review intervals; the panel's `RepeatChooser` shows them as pills under Revise. With "Follow the day you revise" on, checking a review off moves the later ones by how early or late it was done, as per-time moves. |
-| `ReminderPanel` (`reminder-panel.tsx`) | A `SidePanel` with views: actions (See notes, Schedule, Edit, Delete, Mark complete, the linked note or doc), schedule (a reminder's real times, All / Upcoming / Completed, a tap opens that time), edit and new (`ReminderForm variant="panel"`, with `RepeatChooser` as a sub-view), delete (series pick this / following / all; undo follows), and New or Edit category (name, icon, colour, delete with a confirm; items stay). |
 
 ## Navigation
-
-> **Revise is hidden.** `REVISE_ENABLED` in `src/lib/features.ts` is `false`
-> while Revise is on its way out. It takes Revise off the rail, tab bar, ⌘K (and ⌘⌥T), the Create sheet (tile and quick add), the editor's
-> "Remind me", Settings › Revision, the Home panel's privacy foot (Trash shows
-> instead) and the after-tidy reminder offer; `/app/reminders` and its calendar
-> redirect to Home; Home lists Pinned (with "Show all") and Recent (no "Show all": no one
-> page lists notes and docs together) notes and docs
-> (`src/components/home/home-items.tsx`); no reminder notifications are sent;
-> and the assistant and MCP get no reminder tools or instructions. The data and
-> code stay. The reminder rows in this doc describe Revise when it's shown.
 
 **Desktop (`md` and up)** — one window, left to right:
 
@@ -392,8 +375,8 @@ page fades out and the new one rises in.
   team and neutral for Personal, with no text under it; its name shows on
   hover; shown at once, without waiting for the team list; its menu opens to
   the right), Search (⌘K) and New (an indigo ⊕, the Create sheet). Then the
-  places you work in (`railItems`): Home, Notes, Docs, Assistant (Revise too
-  when enabled, with its due count). Foot: Trash, Admin (admins only),
+  places you work in (`railItems`) are Home, Notes, Docs and Assistant.
+  Foot includes Trash, Admin (admins only),
   Settings (⌘,) and the account (`UserMenu variant="rail"`). Icons are bare
   40px buttons: grey at rest; the current section's glyph takes its hue with
   a 3px bar on the rail's left edge. Every icon names itself (and its
@@ -451,8 +434,7 @@ page fades out and the new one rises in.
   the same places as the rail. There is no More tab. Bare icons on
   `bg-background` with a hairline; the current tab's glyph and label take its
   section hue. The centre Create button is a bare indigo ⊕ (the Create
-  sheet). While Revise is on, Home is Revise, and Revise also gets its own
-  tab after Home (with the due count) as it does on the rail.
+  sheet).
   - Assistant opens the chat as a drawer over the current page (`MobileDrawer`
     in `assistant-panel.tsx`); "Open as page" in its header goes to
     `/app/v1/assistant`. In an open note or doc a round accent launcher also
@@ -475,7 +457,7 @@ the page instead. ⌘, opens it from anywhere (not while typing). Pages:
 
 | Tab | Path |
 | --- | --- |
-| General (Appearance, App, Revision, Your data) | `/app/v1/settings` |
+| General (Appearance, App, Your data) | `/app/v1/settings` |
 | Account | `/app/v1/settings/account` |
 | AI | `/app/v1/settings/ai` |
 | Team | `/app/v1/settings/team` |
@@ -499,10 +481,10 @@ new tab with its own UI (not the design system) and 404s for non-admins.
 The old `/app/v1/profile`, `/app/v1/ai`, `/app/v1/organization` and
 `/app/v1/settings/admin(/ai)` URLs redirect permanently (`next.config.ts`).
 
-The new interface grows at `/app` (Home), `/app/reminders`, `/app/notes` and
+The new interface grows at `/app` (Home), `/app/notes` and
 `/app/docs`; the rest of the app still lives under `/app/v1`, and
 `src/app/app/layout.tsx` gives both the same shell, so moving between them
-keeps the assistant, the rail and the columns. `/app/v1`, `/app/v1/reminders`,
+keeps the assistant, the rail and the columns. `/app/v1`,
 `/app/v1/notes/*` and `/app/v1/docs/*` redirect to the new pages, query string
 included. Any other `/app/*` URL redirects to its `/app/v1/*` page.
 
@@ -715,8 +697,7 @@ labelled actions.
 - Submit buttons stay enabled until the request starts; validate on submit.
 - `autoFocus` only with a mouse or trackpad (`useFinePointer`), so phones don't
   open with the keyboard up.
-- Unsaved work warns before it's lost: `useUnsavedWarning` for closing the tab,
-  `useDiscardGuard` for dismissing a revision form.
+- `useUnsavedWarning` warns before closing the tab with unsaved work.
 - Live regions hold a short status, never a whole list.
 - Tabs, filters, pages and picked days live in the URL; use
   `history.replaceState` when nothing needs fetching.

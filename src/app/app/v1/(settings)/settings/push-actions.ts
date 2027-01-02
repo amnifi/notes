@@ -70,7 +70,7 @@ export async function sendTestPush() {
   const user = await getCurrentUser();
   await sendPush(user.id, {
     title: "Notifications are on",
-    body: "You'll hear about revisions, docs shared with you and team invitations.",
+    body: "You'll hear about docs shared with you and team invitations.",
     url: "/app/v1/settings",
     tag: "test",
   });

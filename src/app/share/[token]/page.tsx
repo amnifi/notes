@@ -137,7 +137,7 @@ async function Loader({
               Write it down now. Shape it later.
             </p>
             <p className="text-sm text-muted-foreground">
-              Quick notes, nested docs and revisions in one calm place.
+              Quick notes and nested docs in one calm place.
             </p>
           </div>
           <Button

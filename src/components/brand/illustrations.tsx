@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 export type IllustrationKind =
   | "notes"
   | "docs"
-  | "reminders"
   | "search"
   | "trash"
   | "pinned"
@@ -26,7 +25,6 @@ export type IllustrationKind =
 const HUES: Record<IllustrationKind, NavHue> = {
   notes: "notes",
   docs: "docs",
-  reminders: "reminders",
   search: "primary",
   trash: "muted",
   pinned: "notes",
@@ -34,9 +32,9 @@ const HUES: Record<IllustrationKind, NavHue> = {
   tags: "tags",
   assistant: "assistant",
   team: "primary",
-  error: "reminders",
+  error: "muted",
   lost: "primary",
-  done: "reminders",
+  done: "primary",
 };
 
 function Lines({ x, y, widths }: { x: number; y: number; widths: number[] }) {
@@ -111,22 +109,6 @@ const SCENES: Record<IllustrationKind, React.ReactNode> = {
       </g>
       <path className="stroke-hue" d="M52 94v8h14" />
       <Sparkle x={128} y={24} s={0.8} />
-    </>
-  ),
-  reminders: (
-    <>
-      <g className="float">
-        <circle className="paper" cx="80" cy="60" r="34" />
-        <circle className="hue-soft-fill" cx="80" cy="60" r="24" />
-        <path className="stroke-hue draw" d="m68 61 8 8 17-18" />
-      </g>
-      <rect className="paper" x="22" y="86" width="44" height="14" rx="7" />
-      <circle className="hue" cx="31" cy="93" r="3" />
-      <rect className="ink" x="38" y="91" width="20" height="4" rx="2" />
-      <rect className="paper" x="100" y="22" width="40" height="14" rx="7" />
-      <circle className="ink-solid" cx="109" cy="29" r="3" />
-      <rect className="ink" x="116" y="27" width="16" height="4" rx="2" />
-      <Sparkle x={128} y={88} s={0.9} />
     </>
   ),
   search: (
