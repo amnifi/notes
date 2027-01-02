@@ -647,8 +647,7 @@ Diagram / Source tabs, copy source, and a footer with the type and sync state.
   (node outlines), `diagram-soft` (decision nodes, edge labels, tile, active tab).
   A theme change redraws the saved source only.
 - Flowcharts get a finish on top of Mermaid's layout. `flowchartCss` is sent as
-  `themeCSS` for flowcharts only; Mermaid scopes it under each render's unique id
-  itself, so never write `&` or an id in it (`#id #id` matches nothing).
+  a style inside the flowchart SVG, scoped to its unique render id.
   `polishFlowchart` (`mermaid-polish.ts`) then softens diamond corners, opens the
   arrowheads, and marks meaning: nodes nothing leads to get a violet outline,
   yes/no-style labels get green and amber chips, the node a yes leads to gets a
@@ -660,7 +659,7 @@ Diagram / Source tabs, copy source, and a footer with the type and sync state.
   Mermaid's path, and any failure falls back to Mermaid's untouched drawing.
   Other edges use the `rounded` curve. Don't style diagram internals from
   `globals.css`.
-- Labels are SVG text in Geist (`htmlLabels: false`). Source too.
+- Labels are SVG text in Geist (`--mermaid-fontFamily`). Source too.
 - The node's text stays the source of truth, in a hidden `pre`, so Markdown, undo
   and the assistant work as for code. The Source tab is a draft: nothing redraws
   while typing, Apply draws it first and only then writes it to the document

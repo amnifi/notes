@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   diagramLabel,
   errorLine,
+  flowchartCss,
   isVertical,
   mermaidConfig,
   naturalWidth,
@@ -42,12 +43,25 @@ test("derived chart fills start from a colour that isn't the page", () => {
   assert.equal(themeVariables?.lineColor, colors.connector);
 });
 
-test("the flowchart finish is flowchart-only and never self-nests", () => {
-  assert.equal(mermaidConfig(colors).themeCSS, "");
-  const css = mermaidConfig(colors, true).themeCSS ?? "";
-  assert.ok(css.length > 0);
-  // Mermaid prefixes the render id; "&" would make it `#id #id`, matching nothing.
-  assert.doesNotMatch(css, /&/);
+test("the editor can identify Mermaid's flowchart shapes, arrows and labels", async () => {
+  const { default: mermaid } = await import("mermaid");
+  mermaid.initialize(mermaidConfig(colors));
+  const { svg, diagramType, warnings } = await mermaid.render(
+    "chart",
+    "flowchart TD\n A{Ready?} -->|Yes| B[Done]",
+  );
+  assert.deepEqual(warnings, []);
+  assert.match(diagramType, /^flowchart/);
+  assert.match(svg, /class="node [^"]*" data-id="A"[^>]*><polygon/);
+  assert.match(svg, /class="edge flowchart-link [^"]*" data-id="L_A_B_0"/);
+  assert.match(svg, /<path class="marker"/);
+  assert.match(svg, /class="edgeLabel" data-id="L_A_B_0"/);
+  assert.doesNotMatch(svg, /foreignObject/);
+});
+
+test("scopes the flowchart finish to its SVG", () => {
+  const css = flowchartCss("chart");
+  assert.ok(css.startsWith("#chart {"));
   assert.doesNotMatch(css, /!important/);
   assert.doesNotMatch(css, /\.flowchart-link\s*\{[^}]*fill/);
 });

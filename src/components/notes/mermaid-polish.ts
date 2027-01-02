@@ -73,15 +73,15 @@ function boxOf(svg: SVGSVGElement, shape: SVGGraphicsElement): Box | null {
 function readShapes(svg: SVGSVGElement) {
   const shapes = new Map<string, Shape>();
   for (const element of svg.querySelectorAll<SVGGElement>("g.node")) {
-    const name = /flowchart-(.+)-\d+$/.exec(element.id)?.[1];
-    const shape = element.querySelector<SVGGraphicsElement>(".label-container");
+    const name = element.dataset.id;
+    const shape = element.querySelector<SVGGraphicsElement>(
+      ":scope > :is(rect, polygon, path, circle, ellipse)",
+    );
     if (!name || !shape) continue;
+    shape.classList.add("label-container");
     const box = boxOf(svg, shape);
     if (!box) continue;
-    const polygon = element.querySelector<SVGPolygonElement>(
-      "polygon.label-container",
-    );
-    const decision = polygon ? softenDiamond(polygon) : false;
+    const decision = shape instanceof SVGPolygonElement && softenDiamond(shape);
     if (decision) element.classList.add("diagram-decision");
     shapes.set(name, { element, decision, box });
   }
@@ -185,7 +185,7 @@ function planBranch(shapes: Map<string, Shape>, from: string, to: string) {
   }
   return {
     d: `M${corner.x} ${corner.y}H${elbow.x}V${tip.y}`,
-    label: `translate(${elbow.x}, ${(elbow.y + tip.y) / 2 + 24})`,
+    label: { x: elbow.x, y: (elbow.y + tip.y) / 2 + 24 },
   };
 }
 
@@ -261,13 +261,39 @@ export function balanceBranches(shapes: Map<string, Shape>, edges: Edge[]) {
   }
 }
 
-/** Open arrowheads, drawn with the connector's own stroke. */
+/** Mermaid 13 draws a separate triangle. Attach it to the line instead
+ * so it follows the endpoint when we balance a branch or reroute a loop. */
 function openArrowheads(svg: SVGSVGElement) {
-  for (const marker of svg.querySelectorAll('marker[id$="-pointEnd"]')) {
-    marker.setAttribute("refX", "9");
-    marker.querySelector("path")?.setAttribute("d", "M1 1L9 5L1 9");
-    marker.classList.add("diagram-arrow");
+  const marker = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "marker",
+  );
+  marker.id = `${svg.id}-arrow`;
+  marker.classList.add("diagram-arrow");
+  marker.setAttribute("orient", "auto");
+  marker.setAttribute("markerUnits", "userSpaceOnUse");
+  marker.setAttribute("markerWidth", "10");
+  marker.setAttribute("markerHeight", "10");
+  marker.setAttribute("refX", "9");
+  marker.setAttribute("refY", "5");
+  const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  arrow.setAttribute("d", "M1 1L9 5L1 9");
+  marker.append(arrow);
+  svg.prepend(marker);
+  for (const group of svg.querySelectorAll("g.flowchart-link")) {
+    const tip = group.querySelector("path.marker");
+    if (!tip) continue;
+    const line = group.querySelector("path:not(.marker)");
+    const point = /^M([-\d.]+,[-\d.]+)L[-\d.,]+L[-\d.,]+Z$/.exec(
+      tip.getAttribute("d") ?? "",
+    );
+    if (!line || !point || group.querySelectorAll(".marker").length !== 1)
+      return false;
+    line.setAttribute("d", `${line.getAttribute("d")}L${point[1]}`);
+    line.setAttribute("marker-end", `url(#${marker.id})`);
+    tip.remove();
   }
+  return true;
 }
 
 /**
@@ -278,22 +304,24 @@ function openArrowheads(svg: SVGSVGElement) {
  */
 export function polishFlowchart(svg: SVGSVGElement, vertical: boolean) {
   const shapes = readShapes(svg);
-  openArrowheads(svg);
+  let canRoute = openArrowheads(svg);
   const edges: Edge[] = [];
-  for (const element of svg.querySelectorAll<SVGPathElement>(
-    "path.flowchart-link",
-  )) {
-    const ends = edgeEnds(element.id, shapes);
-    if (!ends) continue;
-    const dataId = element.dataset.id;
-    const inner = dataId
-      ? svg.querySelector(`.edgeLabel .label[data-id="${CSS.escape(dataId)}"]`)
-      : null;
+  for (const group of svg.querySelectorAll<SVGGElement>("g.flowchart-link")) {
+    const dataId = group.dataset.id ?? "";
+    const ends = edgeEnds(dataId, shapes);
+    const element = group.querySelector<SVGPathElement>("path:not(.marker)");
+    if (!ends || !element || group.querySelector(".marker")) {
+      canRoute = false;
+      continue;
+    }
+    const label = svg.querySelector<SVGGElement>(
+      `.edgeLabel[data-id="${CSS.escape(dataId)}"]`,
+    );
     edges.push({
       ...ends,
       element,
-      text: inner?.textContent?.trim() ?? "",
-      label: inner?.closest(".edgeLabel") ?? null,
+      text: label?.textContent?.trim() ?? "",
+      label,
     });
   }
 
@@ -312,7 +340,7 @@ export function polishFlowchart(svg: SVGSVGElement, vertical: boolean) {
     }
   }
 
-  if (!vertical || svg.querySelector(".cluster")) return;
+  if (!canRoute || !vertical || svg.querySelector(".cluster")) return;
   balanceBranches(shapes, edges);
   let bottom = 0;
   for (const { element, from, to, text, label } of edges) {
@@ -329,7 +357,12 @@ export function polishFlowchart(svg: SVGSVGElement, vertical: boolean) {
       const branch = planBranch(shapes, from, to);
       if (branch) {
         element.setAttribute("d", branch.d);
-        label?.setAttribute("transform", branch.label);
+        if (label instanceof SVGGElement) {
+          const box = label.getBBox();
+          const dx = branch.label.x - box.x - box.width / 2;
+          const dy = branch.label.y - box.y - box.height / 2;
+          label.setAttribute("transform", `translate(${dx}, ${dy})`);
+        }
       }
     }
   }
